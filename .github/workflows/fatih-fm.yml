@@ -1,0 +1,46 @@
+name: FM Weather r8 API17
+on:
+  push:
+    branches: [main]
+    paths: ['Fatih/android/fm/**', '.github/workflows/fatih-fm.yml']
+  pull_request:
+    branches: [main]
+    paths: ['Fatih/android/fm/**', '.github/workflows/fatih-fm.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: Fatih/android/fm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Fetch pinned API17 toolchain
+        run: python3 scripts/offline-assets/fetch_android_toolchain.py /tmp/fm-toolchain --accept-sdk-license
+      - name: Java regressions
+        env:
+          LC_ALL: C.UTF-8
+        run: python3 scripts/test_android_state.py --ecj /tmp/fm-toolchain/ecj-3.33.0.jar
+      - name: PCM wire tests
+        run: python3 -m unittest discover -s tests -p "test*_stream.py" -v
+      - name: Compile API17 and sign DEX035 APK
+        run: python3 scripts/build_android.py --android-jar /tmp/fm-toolchain/sdk/android-4.2.2/android.jar --build-tools /tmp/fm-toolchain/sdk/android-15 --ecj /tmp/fm-toolchain/ecj-3.33.0.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FMWeather_Bridge_0.7r8_API17
+          path: Fatih/android/fm/android/fm-bridge/build/FMWeather_Bridge_0.7r8_API17.apk
+          if-no-files-found: error
+      - name: Package exact CI build source
+        working-directory: ${{ github.workspace }}
+        run: git archive --format=zip --output=/tmp/FMWeather_r8_CI_source.zip HEAD Fatih/android/fm .github/workflows/fatih-fm.yml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FMWeather_r8_CI_source
+          path: /tmp/FMWeather_r8_CI_source.zip
+          if-no-files-found: error

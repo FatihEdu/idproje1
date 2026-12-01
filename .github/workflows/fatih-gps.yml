@@ -1,0 +1,63 @@
+name: Grand Neo GPS Time APK v10
+on:
+  push:
+    branches: [main]
+    paths: ['Fatih/android/gps/**', '.github/workflows/fatih-gps.yml']
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Fatih/android/gps/**'
+      - '.github/workflows/fatih-gps.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Test Java validators and NMEA parser
+        working-directory: Fatih/android/gps
+        run: |
+          mkdir -p /tmp/gps-v10-tests
+          javac -source 7 -target 7 -d /tmp/gps-v10-tests \
+            app/src/main/java/com/fmweather/grandneo/gpstime/v10/GpsFixValidator.java \
+            app/src/main/java/com/fmweather/grandneo/gpstime/v10/GpsIntervalValidator.java \
+            app/src/main/java/com/fmweather/grandneo/gpstime/v10/NmeaTimeParser.java \
+            app/src/main/java/com/fmweather/grandneo/gpstime/v10/GpsEpoch.java \
+            app/src/main/java/com/fmweather/grandneo/gpstime/v10/ClockPolicy.java \
+            app/src/main/java/com/fmweather/grandneo/gpstime/v10/PositionState.java \
+            tests/PositionStateTest.java tests/ClockPolicyTest.java
+          java -cp /tmp/gps-v10-tests com.fmweather.grandneo.gpstime.v10.GpsFixValidator
+          java -cp /tmp/gps-v10-tests com.fmweather.grandneo.gpstime.v10.GpsIntervalValidator
+          java -cp /tmp/gps-v10-tests com.fmweather.grandneo.gpstime.v10.NmeaTimeParser
+          java -cp /tmp/gps-v10-tests com.fmweather.grandneo.gpstime.v10.ClockPolicyTest tests/v08_15min_rmc_snapshot_replay.tsv
+          java -cp /tmp/gps-v10-tests com.fmweather.grandneo.gpstime.v10.PositionStateTest
+      - name: Test Python ADB client
+        working-directory: Fatih/android/gps
+        run: python3 -m unittest discover -s tests -v
+      - name: Build APK
+        working-directory: Fatih/android/gps
+        run: gradle --no-daemon :app:assembleDebug
+      - name: Publish installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GrandNeo_GPS_Time_Bridge_API17_v10
+          path: Fatih/android/gps/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - name: Create complete source archive
+        run: git archive --format=zip --output=/tmp/GrandNeo_GPS_Time_Bridge_v10_SOURCE.zip HEAD Fatih/android/gps .github/workflows/fatih-gps.yml
+      - name: Publish complete source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: GrandNeo_GPS_Time_Bridge_API17_v10_SOURCE
+          path: /tmp/GrandNeo_GPS_Time_Bridge_v10_SOURCE.zip
+          if-no-files-found: error
