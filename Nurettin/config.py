@@ -1,0 +1,15 @@
+FM_SERVICE = "com.fmweather.grandneo.bridge07/.FmService"
+GPS_SERVICE = "com.fmweather.grandneo.gpstime.v10/.GpsTimeService"
+
+FREQUENCY_KHZ = 103000
+
+ADB_TIMEOUT = 15
+RESPONSE_TIMEOUT = 12
+POLL_INTERVAL = 0.25
+
+SAMPLE_RATE = 44100
+CHANNELS = 2
+SAMPLE_WIDTH = 2
+
+FM_JSON_PREFIX = "FMWEATHER_JSON:"
+GPS_JSON_PREFIX = "FMGPS_JSON:"

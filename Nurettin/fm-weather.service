@@ -1,0 +1,19 @@
+[Unit]
+Description=FM Weather Raspberry Pi Control Service
+After=network.target
+
+[Service]
+Type=simple
+User=fmweather
+WorkingDirectory=/opt/fm-weather
+EnvironmentFile=/opt/fm-weather/.env
+ExecStart=/opt/fm-weather/.venv/bin/python /opt/fm-weather/service_runner.py --serial ${ADB_SERIAL} --seconds 60 --pause 2
+Restart=no
+TimeoutStopSec=240
+KillSignal=SIGTERM
+StandardOutput=journal
+StandardError=journal
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
