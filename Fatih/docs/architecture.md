@@ -1,10 +1,12 @@
 # Teknik mimari ve donanım sözleşmesi
 
-[← Android köprüleri](../README.md) · [ADB komutları](adb-guide.md) · [Derleme ve yayınlama](build-and-release.md)
+[← Android köprüleri](../README.md) · [ADB komutları](adb-guide.md) · [Derleme ve yayınlama](build-and-release.md) · [Terimler sözlüğü](glossary.md)
 
 Bu belge FM 0.7.8 ve GPS 0.10.0 kaynaklarına dayanır. Tasarım hedefleri, uygulanan özellikler ve fiziksel olarak doğrulanan davranışlar birbirinden ayrılır. Komutların kullanım örnekleri ADB rehberinde, ayrıntılı bileşen sözleşmeleri [FM](../android/fm/README.md) ve [GPS](../android/gps/README.md) belgelerindedir.
 
 ## Katmanlar ve güven sınırı
+
+ADB (Android Debug Bridge), bilgisayarın Android cihazına komut iletmesini ve port yönlendirmesi yapmasını sağlayan araçtır. Kontrol kanalında Android servisine istek gönderilir, JSON (JavaScript Object Notation) biçiminde durum okunur. Binder, Android süreçleri arasındaki IPC (Inter-Process Communication) mekanizmasıdır. Foreground service, bildirimi olan uzun süreli servis; partial wake lock ise ekranı açık tutmadan işlemcinin uyumasını sınırlandıran kilittir.
 
 ```mermaid
 flowchart TB
@@ -51,6 +53,8 @@ Kaynak: [`bridge07/`](../android/fm/android/fm-bridge/app/src/main/java/com/fmwe
 
 ### Cihaz bağımlılığı ve Binder
 
+Binder çağrısında interface descriptor hangi arayüzün kullanıldığını, transaction kodu hangi işlemin istendiğini belirler. Reflection, sınıf/metotlara çalışma anında isimle erişim yöntemidir. Callback, sistemin olay olduğunda çağırdığı uygulama metodudur. HAL (Hardware Abstraction Layer), ses altyapısının üretici donanımıyla konuştuğu soyutlama katmanıdır; bizim kodumuz HAL sürücüsü değildir.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/samsung-binder-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/samsung-binder.svg">
@@ -74,6 +78,8 @@ Kaynak: [`bridge07/`](../android/fm/android/fm-bridge/app/src/main/java/com/fmwe
 
 ### RDS ve AF durum modeli
 
+RDS (Radio Data System), FM yayınındaki sayısal yan veriyi taşır. PS istasyon adı, RT yayın metni, PI program kimliği, ECC genişletilmiş ülke kodu, RT+ metin etiketleri, AF alternatif frekanslar ve CT saat/tarih bilgisidir. Tam adları ve kullanım sınırları [sözlükte](glossary.md#radyo-ve-rds) yer alır.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/fm-state-machine-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/fm-state-machine.svg">
@@ -95,6 +101,8 @@ STALE eşiği bir heuristiktir; RDS'yi sürekli almayı veya tüm grupların dek
 
 ### Kalıcı olay günlüğü
 
+Journal, olayların son durumdan bağımsız olarak saklandığı günlüktür. SQLite yerel ilişkisel veritabanıdır; transaction bir grup veritabanı işlemini birlikte tamamlamak veya geri almak için kullanılır. ACK (Acknowledgment), host olayları kalıcı olarak kaydettikten sonra telefona gönderdiği silme onayıdır. UUID (Universally Unique Identifier) olayları tekrar alındıklarında tanımak için kullanılır.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/rds-event-lifecycle-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/rds-event-lifecycle.svg">
@@ -107,7 +115,13 @@ Olay zarfında `event_id` (UUID), `seq`, `kind`, `session_id`, `wall_time_ms`, `
 
 ## FMP1 ses protokolü
 
+**FMP1 (FM Packet Protocol v1)**, bu projeye ait uygulama seviyesinde ikili ses protokolüdür. Android `AudioRecord` arayüzü ile Samsung FM_RX (9) kaynağından PCM (Pulse Code Modulation) okunur. PCM, sesin sıkıştırılmamış örnekleridir. Uygulama aynı örnekleri WAV dosyasına yazabilir veya ayrı bir kuyruk ve TCP soketi üzerinden aktarabilir. Linux'ta dosya ve soket FD (file descriptor) ile temsil edilir; Java kodu `AudioRecord`'a FD vermek yerine PCM'yi okuyup sokete yazar. Zero-copy değildir.
+
+ADB (Android Debug Bridge) `forward` komutuyla host portunu cihaz portuna yönlendirir; USB bağlantısında TCP akışının byte'ları bu tünelden geçer. FMP1, bu akış üzerinde blok sınırlarını ve örnek sıra bilgisini tanımlar. TCP paketlerinin sınırları FMP1 blok sınırları değildir. Protokol bir codec, USB Audio Class aygıtı veya Samsung standardı değildir. [Sözlük: ses ve taşıma](glossary.md#ses-ve-taşıma).
+
 ### Taşıma
+
+Handshake (el sıkışması), veri akışı başlamadan token (oturum erişim anahtarı) ve session ID (oturum kimliği) üzerinden doğru oturumun doğrulanmasıdır. Loopback, cihazın kendi `127.0.0.1` adresidir. LF (Line Feed) tek satır sonu byte'ı `0x0A`'dır.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/fmp1-handshake-dark.svg">
@@ -132,7 +146,7 @@ Olay zarfında `event_id` (UUID), `seq`, `kind`, `session_id`, `wall_time_ms`, `
 | 8 | 4 byte | unsigned big-endian int32 | `payload_bytes` |
 | 12 | 4–8192 byte | signed little-endian int16, interleaved stereo | PCM |
 
-Başlık Python'da `struct.Struct('!qI')`. Payload 4 byte'ın katı olmalı; negatif veya geriye giden frame indeksi reddedilmeli. PCM örnekleme 44.100 Hz, 2 kanal, 16 bit. Bir frame iki örnektir (L/R); 176.400 byte/s. Bir blok en çok 2048 frame / yaklaşık 46,4 ms. 32 tam blok yaklaşık 1,49 s kapasite; gerçek blok boyutu daha küçük olabilir.
+Big-endian, çok byte'lı bir sayının en anlamlı byte'ının önce; little-endian ise en az anlamlı byte'ının önce gönderilmesidir. Başlık big-endian, PCM örnekleri little-endian kodlanır. Başlık Python'da `struct.Struct('!qI')`. Payload 4 byte'ın katı olmalı; negatif veya geriye giden frame indeksi reddedilmeli. PCM örnekleme 44.100 Hz, 2 kanal, 16 bit. Bir frame iki örnektir (L/R); 176.400 byte/s. Bir blok en çok 2048 frame / yaklaşık 46,4 ms. 32 tam blok yaklaşık 1,49 s kapasite; gerçek blok boyutu daha küçük olabilir.
 
 ```text
 expected_next = first_frame + payload_bytes / 4
@@ -142,6 +156,8 @@ next_gap = next_first_frame - expected_next
 İlk blok sıfırdan başlamayabilir; bağlantı öncesi kayıp ayrı değerlendirilir. Negatif fark sıra hatası, pozitif fark alıcı açısından eksik frame'dir. Session değişince sayaç sürekliliği varsayılmaz. FMP1 v1 örnek başına UTC timestamp taşımaz. Segment metadata zamanı ayrı kaynaktan ve belirsizliğiyle ilişkilendirilmelidir.
 
 ### Ses yakalama, tampon ve sağlık
+
+Capture thread ses örneklerini okuyan iş parçacığı, sink thread ise onları sokete yazan ayrı iş parçacığıdır. Buffer (tampon) hız farkını karşılayan sınırlı bellektir; drop-oldest politikası dolu tamponda en eski bloğu düşürür. Bu tercih gecikmenin sınırsız büyümesini önlerken ses kaybı yaratabilir.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/pcm-buffer-dark.svg">
@@ -165,6 +181,8 @@ Referans [`fm_stream.py`](../android/fm/fm_stream.py) 5–3600 s süre, socket h
 Yerel kayıt ve stream aynı anda açılamaz (`DIGITAL_MODE_BUSY`). Kayıt `Music/FMWeather/` altında, PCM16 stereo 44.1 kHz WAV'dır. Normal stop sonrası WAV başlığı tamamlanır, fsync yapılır, dosya ismi onayı beklenir (`.pending-`). Tamamlanabilen hatalı kayıt `.partial-`; başlık/yazma/ani kapanış sonucu tamamlanamayanlar `.incomplete-*.part` olabilir. Varsayılan ad, doğrulanmamış telefon yerel saati, UUID ve sayaç içerir. Üzerine yazılmaz. Standart RIFF yaklaşık 4 GiB sınırına tabidir. Stream'i veya kaydı tune/stop/analog route komutları öncesi kontrollü kapatın. Ayrıntılı adlandırma kuralları [FM README](../android/fm/README.md#kayıt).
 
 ## GPS zaman ve konum katmanı
+
+GPS (Global Positioning System) bir GNSS (Global Navigation Satellite System) sistemidir. NMEA (National Marine Electronics Association) cümleleri GPS alıcısının metinsel verileridir. Fix bir konum/zaman çözümü, UTC (Coordinated Universal Time) ortak zaman referansı, anchor ise UTC ile monotonik gözlem anının eşleşmesidir. Holdover, yeni gözlem olmadan bu eşleşme ile süre ilerletmektir. Rollover, GPS hafta sayacının çevrim sonunda sıfırlanması sonucu oluşabilen tarih sapmasıdır. [Sözlük: konum ve zaman](glossary.md#konum-ve-zaman).
 
 | Sınıf | Sorumluluk |
 | --- | --- |

@@ -1,6 +1,8 @@
 # FM Weather | Android kapanış ve ADB kullanım rehberi
 29.11.2026 · GT-I9060 / Android 4.2.2 / API 17 · FM 0.7.8 + GPS 0.10.0
 
+Bu rehber Android Debug Bridge (ADB) üzerinden FM ve GPS köprülerini kontrol etmeyi anlatır. ADB, USB debugging (USB hata ayıklama) yetkisi ile bilgisayardan Android shell komutlarını çalıştırabilir ve port yönlendirebilir. Kontrol sonucu JSON (JavaScript Object Notation) olarak okunur; ses ise FMP1 (FM Packet Protocol v1), bu proje için geliştirdiğimiz PCM blok aktarım protokolü ile taşınır. Teknik kavramlar için [terimler sözlüğü](glossary.md), temel akış için [ana README](../README.md).
+
 ## 1. Nihai teslim ve sınırlar
 
 - FM: `com.fmweather.grandneo.bridge07`, versionName 0.7.8, versionCode 15. GPS: `com.fmweather.grandneo.gpstime.v10`, versionName 0.10.0, versionCode 11.
@@ -34,6 +36,8 @@ Güncellemede `install -r` kullanılabilir, ancak imza farklıysa işlem reddedi
 
 ## 3. Komut zarfı ve yanıt doğrulama
 
+Komut zarfı, işlem adı ve kimlik bilgilerini taşıyan alanlar bütünüdür. `request_id` her isteği tanır, `sequence` sıra bilgisidir. Snapshot son gözlem görüntüsüdür; ACK (Acknowledgment) ilgili isteğin onaylandığını gösterir. Polling, sonuç gelene kadar belirli aralıklarla yeniden sorgulamaktır.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/adb-command-lifecycle-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/adb-command-lifecycle.svg">
@@ -66,6 +70,8 @@ Her komuttan sonra ilgili dump'ı okuyup `FMWEATHER_JSON:` veya `FMGPS_JSON:` so
 
 ## 4. FM açma, frekans, RDS
 
+RDS (Radio Data System) FM yayınının sayısal yan verisidir; PS istasyon adı, RT yayın metni, PI program kimliği, ECC ülke kodu, RT+ metin etiketleri, AF alternatif frekanslar, CT saat bilgisidir. RSSI sinyal gücü göstergesi, SNR sinyal/gürültü oranıdır; tam terimler [radyo sözlüğünde](glossary.md#radyo-ve-rds).
+
 İlk açılış (her satırdan sonra dump ve eşleşen yanıtı doğrulayın):
 
 ```bash
@@ -94,6 +100,8 @@ fm_dump
 
 ## 5. GPS: zaman ve konum sınırı
 
+GPS (Global Positioning System) konum sağlayıcısı ve NMEA (National Marine Electronics Association) metin cümleleri ayrı gözlem yollarıdır. Fix konum çözümü, UTC ortak zaman referansı, anchor UTC ile monotonik gözlem zamanının eşleşmesidir. Holdover yeni gözlem olmadan bu referanstan tahmindir; ayrıntılar [konum ve zaman sözlüğünde](glossary.md#konum-ve-zaman).
+
 Telefonda GPS açık olmalı. BootReceiver mevcut ama fiziksel reboot sonrası otomatik başlatma testi tamamlanmadı; Pi durum kontrolü ile gerektiğinde başlatsın.
 
 ```bash
@@ -111,6 +119,8 @@ Konum: `position` nesnesini kullanın. `running=true`, `gps_provider_enabled=tru
 
 ## 6. Frekans seçimi (Pi politikası)
 
+LUT (Look-Up Table), konumdan uygun verici/frekans adaylarını bulmak için kullanılan arama tablosudur. Bu karar host tarafına aittir.
+
 İlk açılışta geçerli GPS yoksa 103000 kHz. Geçerli fix varsa çevrimdışı MGM verici LUT'undan aday seçin. Çalışan istasyonu GPS geçici kaybında gereksiz değiştirmeyin. SNR kötüleşirse birkaç ölçümle doğrulayın, MGM adaylarını tekilleştirip sırayla deneyin; yüksek SNR tek başına doğru yayın demek değildir. Kayan PS parçalarını birleştirerek MGM kimliğini kontrol edin; PI mevcutsa ek kanıt olarak kullanın. Eşik ve bekleme süreleri Pi politikasıdır, kalibre edilmemiştir. LUT bu pakette yoktur.
 
 AF isteğe bağlı, varsayılan kapalı; FM/RDS açık ve hazırken `fm af_on`, `fm_dump`; `fm status`, `fm_dump` ile `fm.af_enabled=true` kontrol edin. `fm af_off` kapatır, `fm af_cancel` geçiş iptal isteği gönderir. Her komutun yanıtını doğrulayın. `fm.af_status_error` ve null bayrak sorgu hatasına işaret edebilir. Tune/reset sonrası AF durumunu yeniden okuyun; tercih kalıcı değildir. `af_started` ve `af_received` olaylarını izleyin; ikincisi tek frekans bildirir, tam liste değildir. Gerçek geçiş saha testi yapılmadı. Kanal değişimi gözlenirse yeni frekans ve RDS kimliğini doğrulayın, PCM segmentini ayırın. AF kapalı LUT yöntemi bağımsız fallback olarak kalır.
@@ -118,6 +128,8 @@ AF isteğe bağlı, varsayılan kapalı; FM/RDS açık ve hazırken `fm af_on`, 
 Frekans değiştirme, FM start/stop ve analog çıkış komutları aktif dijital oturumu durdurabilir. Önce pipeline segmentini kapatın, `audio_stream_stop` ile STOPPED/temizliği doğrulayın, tune + rds_on + status; sonra yeni stream başlatın. Eski stream port/token/session bilgisini tekrar kullanmayın.
 
 ## 7. USB PCM streaming (FMP1)
+
+**FMP1 (FM Packet Protocol v1)**, kendi PCM (Pulse Code Modulation) bloklarımızı bir TCP byte akışında taşımak için geliştirdiğimiz protokoldür. Telefon `AudioRecord` ile FM_RX (9) kaynağını okur; ayrı ağ iş parçacığı veriyi TCP soketine yazar. `adb forward` bilgisayarın loopback portunu telefonun loopback portuna bağlar; USB üzerinden ses aktarımı için Wi-Fi gerekmez. Token + session kimliği el sıkışmasından sonra her blok 12 byte başlık ve ses örnekleri içerir. Frame numarası kayıp örneklerin fark edilmesini sağlar. [FMP1 teknik açıklaması](architecture.md#fmp1-ses-protokolü).
 
 FM açık, anten bağlı, yerel kayıt durmuş olmalı. Kısa fiziksel test için repo içindeki `Fatih/android/fm/fm_stream.py` dosyasını kullanın. Script mevcut FM servisini açmaz; önce yukarıdaki adımlar gerekir. 5–3600 saniye test eder, çıktı WAV ve JSON'dur.
 

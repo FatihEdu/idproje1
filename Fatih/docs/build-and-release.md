@@ -1,8 +1,10 @@
 # Derleme, test ve APK yayınlama
 
-[← Android köprüleri](../README.md) · [Teknik mimari](architecture.md)
+[← Android köprüleri](../README.md) · [Teknik mimari](architecture.md) · [Terimler sözlüğü](glossary.md)
 
 ## CI giriş noktaları
+
+CI (Continuous Integration; sürekli entegrasyon), kod değişikliklerini otomatik test edip derler. CD (Continuous Delivery; sürekli teslim), başarılı derlemenin dağıtılabilir APK olarak sunulmasıdır. GitHub Actions bu iş akışlarını (workflow) yürütür; job bir iş grubu, runner işi çalıştıran ortamdır. PR (Pull Request) değişiklik birleştirme isteği, artifact belirli çalıştırmanın saklanan çıktısıdır.
 
 [FM workflow](../../.github/workflows/fatih-fm.yml) ve [GPS workflow](../../.github/workflows/fatih-gps.yml) bağımsızdır. GitHub workflow YAML dosyaları repo kökündeki `.github/workflows/` altında kalır.
 
@@ -16,6 +18,8 @@
 Her iki workflow da `push` ve `pull_request` için `!Fatih/android/<bileşen>/**/*.md` negatif path filtresi içerir. Yalnız Markdown değişiklikleri ile `Fatih/docs/assets/` altındaki SVG değişiklikleri build tetiklemez; aynı commit içinde ilgili Java/Python/test/Gradle veya YAML değişikliği varsa build çalışır. Manuel tetikleme bu path filtresinden bağımsızdır. GitHub path filtrelerinin diff sınırları ve istisnaları geçerlidir. Release oluşturmak veya güncellemek başlı başına bu workflow'ların trigger'ı değildir. Normal build job'ları `contents: read`, ayrı publish job'ları `contents: write` kullanır.
 
 ## FM derlemesi
+
+SDK (Software Development Kit) Android geliştirme araç setidir; JDK (Java Development Kit) Java geliştirme araç setidir. ECJ (Eclipse Compiler for Java) Java derleyicisidir. Stub, gerçek cihaz implementasyonu yerine derleme sırasında API imzalarını sağlayan sınıftır. DEX (Dalvik Executable) Android bytecode biçimidir. APK (Android Package) kurulabilir pakettir. Ayrıntılar [derleme sözlüğünde](glossary.md#derleme-ve-dağıtım).
 
 FM, gerçek API17 Android stublarına karşı ECJ 3.33.0 ile Java 7 kaynak kodu derler. JDK 17 runtime, Platform 17 ve Build-Tools 35 kullanılır. [`android-toolchain.lock.json`](../android/fm/third_party/android-toolchain.lock.json) indirme URL'lerini, SHA-256 ve lisans bilgilerini içerir. SDK ve ECJ repo içinde dağıtılmaz.
 
@@ -63,6 +67,8 @@ Java doğrulayıcı, clock policy ve konum testlerinin tam `javac`/`java` komutl
 CI sonucu gerçek donanımın FM/GPS işlevselliğini veya sürekli RF/USB alımını kanıtlamaz. 1 Aralık 2026, `8e299c6` üzerinden [FM run](https://github.com/FatihEdu/idproje1/actions/runs/46659373200) ve [GPS run](https://github.com/FatihEdu/idproje1/actions/runs/46659373242) build ve publish başarılı. Yeni fiziksel test yapılmamıştır.
 
 ## Kalıcı release
+
+Release, GitHub üzerinde dağıtım için tutulan sürüm kaydı; asset bu kayda eklenen dosyadır. Tag bir Git referansıdır, tek başına değiştirilebilir asset'in kaynak commit'ini göstermez. SHA-256 (Secure Hash Algorithm, 256 bit) dosyanın byte içeriğinden deterministik özet çıkarır. Aynı özet karşılaştırması tekrar yüklemeyi önlemek için kullanılır; imza doğrulamasının yerine geçmez.
 
 [android-latest](https://github.com/FatihEdu/idproje1/releases/tag/android-latest) tek, değiştirilebilir bir pre-release'dir; projenin toplu resmî sürümü değildir. Her build için yeni release oluşturulmaz. FM/GPS APK'ları aynı release'de ayrı isimlerle tutulur.
 

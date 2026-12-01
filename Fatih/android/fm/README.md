@@ -2,9 +2,11 @@
 
 **0.7.8 (7r8) · Android 4.2.2 / API 17**
 
-Samsung FM alıcısını ADB üzerinden yönetir; RDS, USB PCM ve yerel WAV kaydı sağlar. Bluetooth playback desteklenmez. Kurulum ve tam komut sözleşmesi: [ADB rehberi](../../docs/adb-guide.md).
+FM (Frequency Modulation; frekans modülasyonu) alıcısını Android Debug Bridge (ADB) ile USB üzerinden yönetir. ADB, bilgisayardan Android servisine komut göndermeyi, durum okumayı ve port yönlendirmeyi sağlar. RDS (Radio Data System) ile istasyon yan verilerini okur; PCM (Pulse Code Modulation) biçimindeki sıkıştırılmamış sesi USB üzerinden aktarabilir veya WAV dosyası olarak telefona kaydedebilir. Bluetooth playback desteklenmez. Kurulum ve tam komut sözleşmesi: [ADB rehberi](../../docs/adb-guide.md).
 
-**[Güncel FM APK dosyasını indir](https://github.com/FatihEdu/idproje1/releases/download/android-latest/FM-Bridge-GrandNeo-API17.apk)** · [Ana README](../../README.md) · [Teknik mimari](../../docs/architecture.md#fm-donanım-katmanı) · [Derleme ve yayınlama](../../docs/build-and-release.md)
+**[Güncel FM APK dosyasını indir](https://github.com/FatihEdu/idproje1/releases/download/android-latest/FM-Bridge-GrandNeo-API17.apk)** · [Ana README](../../README.md) · [Teknik mimari](../../docs/architecture.md#fm-donanım-katmanı) · [Derleme ve yayınlama](../../docs/build-and-release.md) · [Terimler sözlüğü](../../docs/glossary.md)
+
+Binder, Android süreçleri arasındaki iletişim mekanizmasıdır. Samsung'un FM servisine bu mekanizma üzerinden istek göndeririz; HAL (Hardware Abstraction Layer) ses donanımını soyutlayan üretici katmanıdır. FM_RX (9) özel ses kaynağı `AudioRecord` ile okunur.
 
 > [!IMPORTANT]
 > FM donanım işlemleri GT-I9060 / API 17 ile sınırlıdır. Standart Android FM API değildir; Samsung `FMPlayer`, özel Binder transaction kodları ve ses yönlendirmesine bağımlıdır. Kurulumda imza uyuşmazlığı yaşanırsa otomatik uninstall yapmayın.
@@ -17,6 +19,8 @@ Samsung FM alıcısını ADB üzerinden yönetir; RDS, USB PCM ve yerel WAV kayd
 
 ## RDS
 
+RDS, ses dışında istasyonun gönderdiği sayısal veridir: PS (Programme Service; istasyon adı), RT (RadioText), PI (Programme Identification), ECC (Extended Country Code), RT+ (RadioText Plus), AF (Alternative Frequencies) ve CT (Clock Time). Callback, Android servisinin olay anında uygulamaya yaptığı çağrıdır. Journal kalıcı olay günlüğü, ACK (Acknowledgment) ise host tarafının kalıcı kaydı tamamladıktan sonra verdiği onaydır.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/rds-event-lifecycle-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="../../docs/assets/rds-event-lifecycle.svg">
@@ -28,6 +32,8 @@ Samsung FM alıcısını ADB üzerinden yönetir; RDS, USB PCM ve yerel WAV kayd
 - RT+ altı ham int olarak tutulur, yorumlanmaz. PI/ECC ve RT+ callback'lerinde frekans argümanı yok; istasyon aidiyeti kesin değildir. PS/RT frekansı uyuşmayan callback canlı veriyi güncellemez, ham olay geçmişte yine bulunabilir. `af_received` tek frekans bildirimi; listeden alınan alternatif mi, geçiş sonucu mu henüz cihazda doğrulanmadı. `af_list`, `ct`, raw RDS blocks: bu Binder arayüzünde bulunmadı; null/unsupported. CT kesin saat kaynağı olarak sunulmaz.
 
 ## AF
+
+AF (Alternative Frequencies), aynı programın başka bir yayın frekansına geçebilmesini sağlayan RDS özelliğidir; yalnız açma/kapatma bayrağı gerçek RF (Radio Frequency; radyo frekansı) geçişini kanıtlamaz.
 Orijinal GT-I9060 `framework2.odex` içindeki IFMPlayer$Stub$Proxy incelendi: enableAF 23, disableAF 24, isAFEnable 29, cancelAFSwitching 30 (void/void/boolean/void). IFMEventListener onAFStarted 14, onAFReceived 15 (long). Tam AF listesi/ham RDS blok metodu görünmüyor. OEM dosyası dağıtılmaz. AF otomatik açılmaz, tercih kalıcı yapılmadı; tuner reset/tune sonrası bayrağı sorgula. AF açmak için FM/RDS açık ve veri kabul kapısı hazır olmalı. `af_on` ve `af_off` readback doğrular, `af_cancel` iptal isteğinin gönderildiğini doğrular; gerçek RF geçişi doğrulanmış değildir. `fm.af_enabled` null ise sorgu başarısız olabilir, `fm.af_status_error` ayrıntı verir. Durum yaşı mevcut `status_age_ms` ile aynı.
 
 ADB örnekleri (her istekte benzersiz request_id ve sequence):
@@ -42,6 +48,8 @@ adb shell am startservice --user 0 -n com.fmweather.grandneo.bridge07/.FmService
 ```
 
 ## Kayıt
+
+WAV (Waveform Audio File Format), PCM örneklerini ve ses biçimini tarif eden bir dosya başlığını birlikte saklar. Yerel kayıt telefonun depolamasına yazılır; canlı stream ise dosya oluşturma zorunluluğu olmayan ayrı bir moddur.
 - FM açık, anten takılı, WAV kaydı başlat → Kaydı durdur → dosya adını onayla/değiştir. Sonra seçilirse bekleyen kayıt saklanır; kayıt düğmesi veya uygulamayı yeniden açmak adlandırmayı tekrar sunar. Başka kayıt açmadan önce bekleyen kaydı adlandır.
 - FM_RX (9), 44100 Hz, stereo PCM16 WAV. Kayıt ve stream aynı anda kullanılmaz; mod değişikliği diğer aktif dijital modu sessizce kapatmaz, DIGITAL_MODE_BUSY döndürür. Mevcut FM stop/tune/analog çıkış komutları dijital oturumu sonlandırabilir; kayıt bitince adlandırma bekler.
 - Dosya: Android ortak depolama alanı `Music/FMWeather/`. Varsayılan isim kayıt başlangıcında telefonun yerel takvim saatiyle `yyyy-MM-dd HH-mm-ss - UUID - #000001.wav`. Bu tarih GPS doğrulaması değildir. Sayaç uygulama kurulumuna bağlıdır; kaldırıp kurunca sıfırlanabilir, UUID benzersizliği korur. Numaralar başarısız başlangıçlarda atlanabilir.
@@ -68,6 +76,8 @@ adb pull /sdcard/Music/FMWeather FM_Recordings
 ```
 
 ## FMP1 protokolü
+
+**FMP1 (FM Packet Protocol v1)** bu proje için geliştirdiğimiz ikili ses protokolüdür. ADB port yönlendirmesi ile telefonun loopback TCP soketine (kendi cihazındaki `127.0.0.1`) bağlanırız. `AudioRecord`'dan okunan PCM önce sınırlı kuyruğa, sonra socket'e yazılır; doğrudan FD aktarımı yapılmaz. FMP1 her ses bloğuna sıra numarası ve uzunluk ekler. Bu sayede alıcı blok sınırlarını ve frame boşluklarını kontrol edebilir. Handshake oturumun token ve kimlik ile doğrulanmasıdır; PCM frame bir örnekleme anındaki tüm kanallardır. [Terimlerin ayrıntıları](../../docs/glossary.md#ses-ve-taşıma).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/fmp1-packet-dark.svg">

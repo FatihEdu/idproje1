@@ -5,9 +5,23 @@
 
 İstanbul Atlas Üniversitesi disiplinlerarası tasarım projesinin Android donanım erişim katmanı. Amaç, internet üzerinden hava durumu verisi almak yerine FM radyo yayınını yerel olarak dinleyebilen, konum ve zaman bilgilerini değerlendirebilen, Raspberry Pi 400 (veya muadili) üzerinde çevrimdışı çalışması hedeflenen bir meteoroloji sistemi geliştirmektir.
 
-Bu dizin, telefonun FM alıcısı ve GPS donanımını Pi'ye açan iki bağımsız, rootsuz Android uygulamasını, bilgisayar tarafındaki tanılama istemcilerini, otomatik testleri ve entegrasyon belgelerini içerir. Android uygulamaları birer donanım köprüsüdür; STT (sesten metne), bülten tespiti, LLM ile veri çıkarımı ve dashboard bu APK'ların içinde çalışmaz.
+Bu dizin, telefonun FM alıcısı ve GPS donanımını Pi'ye açan iki bağımsız, rootsuz Android uygulamasını, bilgisayar tarafındaki tanılama istemcilerini, otomatik testleri ve entegrasyon belgelerini içerir. Android uygulamaları birer donanım köprüsüdür; STT (sesten metne), bülten tespiti, LLM (Large Language Model; büyük dil modeli) ile veri çıkarımı ve dashboard (gösterge paneli) bu APK'ların içinde çalışmaz.
+
+## İlk kez okuyorsanız
+
+Bu bölüm, Android veya radyo donanımı konusunda ön bilgi gerektirmeden sistemin ne yaptığını anlatır. Ayrıntılı teknik terimler ve kısaltmalar için [terimler sözlüğüne](docs/glossary.md) başvurabilirsiniz.
+
+- **FM (Frequency Modulation; frekans modülasyonu)** radyo yayınını taşıyan yöntemdir. Telefonun dahili alıcısı anten üzerinden yayını alır. **RDS (Radio Data System)** aynı yayınla taşınan istasyon adı ve metin gibi dijital yan bilgidir. RDS, sesin kendisi değildir.
+- **GPS (Global Positioning System)** uydu tabanlı konum ve zaman sistemidir; **GNSS (Global Navigation Satellite System)** GPS gibi uydu navigasyon sistemlerinin genel adıdır. GPS köprüsü konumu ve UTC (Coordinated Universal Time; eşgüdümlü evrensel zaman) tahminini ayrı ayrı sağlar.
+- **ADB (Android Debug Bridge)** bilgisayarın Android cihazına komut göndermesine, dosya aktarmasına ve bağlantı noktalarını yönlendirmesine yarayan geliştirici aracıdır. Pi, telefonun ekranına dokunmadan USB üzerinden iki uygulamayı kontrol eder.
+- **PCM (Pulse Code Modulation; darbe kod modülasyonu)** sesin sayısal örnekler halinde temsilidir. FM sesi Samsung'un ses altyapısından sıkıştırılmamış PCM olarak okunur. Telefon üzerinde WAV dosyasına kaydedilebilir veya Pi'ye canlı gönderilebilir.
+- **FMP1 (FM Packet Protocol v1; FM paket protokolü sürüm 1)** bu proje için tasarladığımız ikili ses aktarım protokolüdür. ADB'nin TCP port yönlendirme özelliği üzerine kuruludur; ses bloklarına sıra bilgisi ve uzunluk ekleyerek alıcının eksik örnekleri fark etmesini sağlar. Hazır Samsung/Android protokolü veya ses codec'i değildir.
+
+Bir örnek: Pi, ADB ile 103 MHz'e ayarlama komutu gönderir. FM köprüsü Samsung'un radyo donanımını kontrol eder, istasyon metnini RDS olarak ve sesi FMP1 ile Pi'ye aktarır. GPS köprüsü ayrıca konum ve zaman tahmini verir. Pi daha sonra sesin hangi bölümünün hava durumu bülteni olduğunu belirlemek ve metne dönüştürmek üzere ayrı işleme katmanlarına aktarabilir. Bu son aşamalar bu APK'ların görevi değildir.
 
 ## APK dosyalarını indir
+
+APK (Android Package), telefona kurulabilen uygulama paketidir. API (Application Programming Interface; uygulama programlama arayüzü) seviyesi 17, Android 4.2 ailesinin arayüz seviyesidir; hedef cihazımız Android 4.2.2 çalıştırır.
 
 | Uygulama | Sürüm / versionCode | Hedef cihaz | İndirme |
 | --- | --- | --- | --- |
@@ -21,6 +35,8 @@ Güncel başarılı derlemeler tek bir [Android release'inde](https://github.com
 
 ## İçindekiler
 
+- [İlk kez okuyorsanız](#ilk-kez-okuyorsanız)
+- [Terimler sözlüğü](docs/glossary.md)
 - [Sistem mimarisi](#sistem-mimarisi)
 - [FM köprü uygulaması](#fm-köprü-uygulaması)
 - [GPS köprü uygulaması](#gps-köprü-uygulaması)
@@ -48,8 +64,8 @@ Android katmanı donanımı kontrol eder ve gözlemleri aktarır. Pi tarafı fre
 | İki ayrı APK | FM üreticiye özgüdür; GPS farklı yaşam döngüsü ve standart Android API'lerine sahiptir. |
 | USB üzerinden ADB | Root veya telefonda ayrı web sunucusu gerektirmeden kontrol ve tanılama. |
 | FMP1 üzerinden ham PCM | Sıkıştırma kaybı olmadan ses; Pi'de işleme motoru seçimi serbest. |
-| Foreground service ve sınırlı wake lock | Ekran kapalı kullanım hedefi; kesintisiz çalışma garantisi değildir. |
-| Olay günlüğü ve ACK | RDS gözlemleri alındıktan sonra host tarafında kalıcı kayda alınabilir. |
+| Foreground service (bildirimli arka plan servisi) ve sınırlı wake lock (işlemciyi uyanık tutma kilidi) | Ekran kapalı kullanım hedefi; kesintisiz çalışma garantisi değildir. |
+| Olay günlüğü ve ACK (alındı/onay bildirimi) | RDS gözlemleri alındıktan sonra host tarafında kalıcı kayda alınabilir. |
 | Monotonik zaman | Android duvar saati hatalı olsa bile gözlemlerin yaşını hesaplayabilmek. |
 | Yerel işlem | Android köprülerinin çalışması için internet bağlantısı gerekmez; CI araçlarının indirilmesi ayrıdır. |
 
@@ -57,7 +73,7 @@ Android katmanı donanımı kontrol eder ve gözlemleri aktarır. Pi tarafı fre
 
 Paket: `com.fmweather.grandneo.bridge07` · Servis: `.FmService` · ADB çıktı işareti: `FMWEATHER_JSON:`.
 
-FM Bridge, Grand Neo'nun dahili FM donanımına üreticinin gizli Binder arayüzleri üzerinden ulaşır. Modern Samsung `SemFmPlayer` API'sine doğrudan bağımlı değildir; eski `FMPlayer` sistem servisi, `IFMPlayer` ve `IFMEventListener` arayüzleri, sabit transaction numaraları ve üreticiye özgü ses yönlendirmesi kullanılır. OEM framework dosyaları dağıtılmaz.
+FM Bridge, Grand Neo'nun dahili FM donanımına üreticinin gizli Binder arayüzleri üzerinden ulaşır. Binder, Android'de süreçler arası iletişimi (IPC, Inter-Process Communication) sağlayan mekanizmadır. Uygulamamız doğrudan radyo sürücüsüne erişmek yerine Samsung sistem servisinden işlem ister. HAL (Hardware Abstraction Layer; donanım soyutlama katmanı), Android ses altyapısının üretici donanımıyla konuşmasını sağlar. [Donanım erişimi ayrıntıları](docs/architecture.md#cihaz-bağımlılığı-ve-binder). Modern Samsung `SemFmPlayer` API'sine doğrudan bağımlı değildir; eski `FMPlayer` sistem servisi, `IFMPlayer` ve `IFMEventListener` arayüzleri, sabit transaction numaraları ve üreticiye özgü ses yönlendirmesi kullanılır. OEM framework dosyaları dağıtılmaz.
 
 | İşlev | Uygulama |
 | --- | --- |
@@ -68,6 +84,8 @@ FM Bridge, Grand Neo'nun dahili FM donanımına üreticinin gizli Binder arayüz
 | RDS | PS, RT, PI/ECC, ham RT+ etiketleri, AF olayları; canlı durum ve SQLite olay günlüğü. |
 | AF | Aç/kapa, durum okuma, geçiş iptal isteği; gerçek RF geçişi henüz doğrulanmamıştır. |
 | Tanılama | RSSI/SNR ham değerleri, durum yaşı, cevaplar, kuyruk ve ses sayaçları. |
+
+RDS alanları: PS (Programme Service; istasyon adı), RT (RadioText; yayın metni), PI (Programme Identification; program kimliği), ECC (Extended Country Code; genişletilmiş ülke kodu), RT+ (RadioText Plus; metin içeriğini etiketleme), AF (Alternative Frequencies; alternatif frekanslar). RSSI (Received Signal Strength Indicator; alınan sinyal gücü göstergesi) ve SNR (Signal-to-Noise Ratio; sinyal/gürültü oranı) radyo tanılamasında kullanılır.
 
 RDS'nin etkin olması, içerik alındığı anlamına gelmez. PS/RT alanları null olabilir; son gözlem yaşı ve frekans kontrol edilmelidir. Tam AF listesi, ham RDS blokları ve CT (Clock Time) bu Binder arayüzünde desteklenmez. RT+ altı ham tamsayı olarak aktarılır; PI/ECC ve RT+ için frekans aidiyeti kesin değildir.
 
@@ -83,12 +101,14 @@ Ayrıntılar: [FM kaynak belgesi](android/fm/README.md), [teknik mimari](docs/ar
 
 Paket: `com.fmweather.grandneo.gpstime.v10` · Servis: `.GpsTimeService` · ADB çıktı işareti: `FMGPS_JSON:`.
 
+GPS fix, alıcının kabul edilebilir bir konum/zaman çözümü üretmesi; NMEA (National Marine Electronics Association) ise bu tür cihazların metinsel ölçüm cümlelerinde kullanılan standart ailesidir. Anchor, bir UTC gözlemini alındığı monotonik zamanla eşleştiren referanstır. Holdover, yeni gözlem yokken bu referans üzerinden süre ilerleterek tahmin yapmaktır. Monotonik saat, duvar saati ayarlarından bağımsız olarak geçen süreyi ölçer.
+
 GPS Bridge, standart `LocationManager`, `LocationListener`, `GpsStatus` ve `GpsStatus.NmeaListener` arayüzlerini kullanır. İki farklı çıktı üretir: GPS sağlayıcısından konum ve GNSS/NMEA gözlemlerinden monotonik saate dayalı UTC tahmini. Konum fix'i olmadan NMEA zamanı gözlenebilir; bu, koordinat veya doğrulanmış saat elde edildiği anlamına gelmez.
 
 | Durum / kural | Açıklama |
 | --- | --- |
 | `GNSS_FIX_TIME` | En fazla 60 s yaşında kabul edilmiş canlı GPS zaman gözlemi. |
-| `NMEA_TIME_UNVERIFIED` | En fazla 10 s yaşında kabul edilmiş canlı RMC/ZDA zamanı. |
+| `NMEA_TIME_UNVERIFIED` | En fazla 10 s yaşında kabul edilmiş canlı RMC (Recommended Minimum Specific GNSS Data) / ZDA (Time & Date) cümlelerinden alınan zaman. |
 | `HOLDOVER` | Aynı boot içinde en fazla 1 saatlik geçerli anchor üzerinden tahmin. |
 | `UNAVAILABLE` | Kullanılabilir zaman yok. |
 | GPS konumu | Sonlu koordinat, pozitif accuracy, ilerleyen fix zamanı; maksimum yaş 120 s. |
@@ -120,6 +140,8 @@ Kurulumdan sonra [Pi hızlı başlangıç](docs/pi-quickstart.md) belgesindeki a
 
 ## ADB ve veri sözleşmesi
 
+ADB ile bir komut gönderir, sonucu ayrı bir sorguyla okuruz. JSON (JavaScript Object Notation), bu sonucu makine tarafından okunabilir anahtar/değer yapısıyla taşır; snapshot son gözlem anındaki durum görüntüsüdür. ACK, isteğin uygulama tarafından işlenmesine ilişkin onaydır; fiziksel donanım durumunu ayrıca kontrol ederiz.
+
 Komutlar `am startservice` üzerinden, durum ve olaylar `dumpsys activity service` üzerinden alınır. Her yeni istek benzersiz `request_id`, negatif olmayan `sequence` ve `action` içermelidir. Örnek:
 
 ```bash
@@ -144,19 +166,25 @@ Tam komut listesi, alan anlamları, gerçek JSON örnekleri ve hata kurtarma ad�
 
 ## USB üzerinden ses aktarımı
 
+ADB, yalnızca shell komutları çalıştırmaz; `adb forward` ile bilgisayardaki bir TCP (Transmission Control Protocol) bağlantı noktasını telefondaki bir bağlantı noktasına bağlayabilir. TCP, sıralı bir byte akışı sunar; kendi başına ses bloklarının nerede başladığını söylemez. USB ile bağlı olduğumuzda bu tünel için Wi-Fi veya internet gerekmez.
+
+Bu özelliği kullanmak için **FMP1 (FM Packet Protocol v1)** protokolünü geliştirdik. Telefon, Samsung'a özgü FM_RX (9) ses kaynağını Android `AudioRecord` ile okur. Yerel kayıt modunda PCM'yi WAV (Waveform Audio File Format) dosyasına yazar; canlı aktarım modunda aynı PCM'yi sınırlı bir kuyruğa ve ardından Java TCP soketine gönderir. Linux'ta soket ve dosya birer file descriptor (FD; açık kaynak tanıtıcısı) ile temsil edilebilir; ancak burada `AudioRecord`'a bir soket FD'si verilmez, uygulama byte'ları okuyup ayrı bir sokete yazar. FD'nin kendisi USB üzerinden taşınmaz.
+
+FMP1 her PCM bloğunun önüne 12 byte başlık koyar: ilk ses frame'inin sıra numarası ve ses verisinin byte uzunluğu. Bir PCM frame'i o örnekleme anındaki iki kanalın örneklerinden oluşur. Alıcı bir sonraki beklenen frame'i hesaplayabilir; sıra numarası ileri atladıysa uygulama seviyesinde eksik ses olduğunu raporlar. Sıkıştırma, zaman damgası veya sesin içeriğini doğrulama bu protokolün işlevi değildir.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/fmp1-packet-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/fmp1-packet.svg">
   <img alt="FMP1 blok başlığı: first_frame, payload_bytes ve PCM payload" src="docs/assets/fmp1-packet.svg">
 </picture>
 
-FMP1, telefonun loopback TCP soketinden ADB port forwarding ile Pi'ye ulaşan ikili ses protokolüdür. Kontrol mesajları PCM kanalından ayrı olarak ADB üzerinden geçer. Tek stream istemcisi vardır; yerel WAV kaydı ve stream eşzamanlı kullanılamaz.
+Telefonun TCP sunucusu yalnız loopback (kendi cihazına ait `127.0.0.1` adresi) üzerinde dinler. Pi, ADB port yönlendirmesi ile kendi loopback adresindeki porta bağlanır. Rastgele oturum token'ı ve session ID (oturum kimliği) eşleşmesi kontrol edilir. Kontrol mesajları PCM kanalından ayrı olarak ADB üzerinden geçer. Tek stream istemcisi vardır; yerel WAV kaydı ve stream eşzamanlı kullanılamaz.
 
 | Parametre | Değer |
 | --- | --- |
 | Örnekleme | 44.100 Hz |
 | Kanallar / bit derinliği | 2 / 16 bit |
-| Kodlama | PCM_S16LE (interleaved L/R) |
+| Kodlama | PCM_S16LE (işaretli 16 bit, little-endian; sol/sağ örnekler dönüşümlü) |
 | Frame boyutu | 4 byte |
 | PCM veri hızı | 176.400 byte/s (1,4112 Mbit/s) |
 | Blok başlığı | 12 byte, big-endian `!qI` |
@@ -176,7 +204,7 @@ python3 Fatih/android/fm/fm_stream.py --serial "$SERIAL" \
 
 [Nurettin'in Pi kontrol servisi](../Nurettin/) donanım kontrolü, FMP1 alımı, WAV ve JSON iş emri oluşturma gibi işlevleri içerir. `fm_stream.py` Android donanım protokolünün bağımsız tanılama istemcisidir; üretim servisiyle aynı anda tuner veya stream kontrolü yapmamalıdır.
 
-İlk açılışta GPS fix yoksa proje varsayılanı 103.000 kHz'dir. Geçerli konumla çevrimdışı verici LUT'u üzerinden seçim ve RDS istasyon kimliği denetimi Pi'nin sorumluluğudur; LUT bu Android kaynak paketine dahil değildir. GPS kaybı tek başına çalışan istasyonu değiştirmek için gerekçe değildir. AF'ye güvenmeden önce fiziksel geçiş testi gerekir. Ses ön işleme ve bülten segmentasyonu ayrı bir katman olarak tasarlanmalıdır; mevcut Android klasörü bunları içermez.
+İlk açılışta GPS fix yoksa proje varsayılanı 103.000 kHz'dir. Geçerli konumla çevrimdışı verici LUT'u (Look-Up Table; arama tablosu) üzerinden seçim ve RDS istasyon kimliği denetimi Pi'nin sorumluluğudur; LUT bu Android kaynak paketine dahil değildir. GPS kaybı tek başına çalışan istasyonu değiştirmek için gerekçe değildir. AF'ye güvenmeden önce fiziksel geçiş testi gerekir. Ses ön işleme ve bülten segmentasyonu ayrı bir katman olarak tasarlanmalıdır; mevcut Android klasörü bunları içermez.
 
 ## Kaynak kod organizasyonu
 
@@ -201,6 +229,7 @@ Fatih/
 │       ├── tests/                  # Java/Python ve NMEA replay verisi
 │       └── build.gradle, settings.gradle, gradle.properties
 └── docs/
+    ├── glossary.md               # Teknik terimler ve kısaltmalar
     ├── architecture.md
     ├── build-and-release.md
     ├── adb-guide.md
@@ -210,6 +239,8 @@ Fatih/
 Workflow giriş noktaları repo kökündeki [`.github/workflows/`](../.github/workflows/) dizinindedir; kaynaklar kendi bileşen klasörlerinde kalır.
 
 ## Derleme test ve yayınlama
+
+CI (Continuous Integration; sürekli entegrasyon), kaynak değişikliklerini otomatik test edip derleyen süreçtir. CD (Continuous Delivery; sürekli teslim) burada başarılı APK çıktısının GitHub Releases üzerinden yayımlanmasıdır. SHA-256, dosya içeriğini 256 bitlik bir özetle temsil eden hash algoritmasıdır; byte olarak aynı APK'yı yeniden yüklemeyi önlemek için kullanılır.
 
 | | FM | GPS |
 | --- | --- | --- |
@@ -244,6 +275,7 @@ Fiziksel kanıt örnekleri [ADB rehberinde](docs/adb-guide.md#10-fiziksel-kabul-
 
 | Belge | İçerik |
 | --- | --- |
+| [Terimler sözlüğü](docs/glossary.md) | ADB, FMP1, PCM, Binder, RDS, GPS ve CI dahil kavramların açıklamaları |
 | [Teknik mimari](docs/architecture.md) | Java bileşenleri, Binder, RDS, FMP1, GPS zaman politikası ve Pi sınırları |
 | [Görsel teknik referans](docs/architecture.md#görsel-teknik-referans) | 11 SVG şemasının konu bazlı dizini |
 | [ADB kullanım ve entegrasyon rehberi](docs/adb-guide.md) | Kurulum, komut sözleşmesi, ACK, veri alanları, kurtarma ve cihaz testleri |

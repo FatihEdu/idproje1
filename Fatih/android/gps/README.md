@@ -2,19 +2,23 @@
 
 **0.10.0 (v10) · Android 4.2.2 / API 17**
 
-Rootsuz GPS zaman tahmini ve konum köprüsü. [ADB rehberi](../../docs/adb-guide.md).
+Rootsuz GPS (Global Positioning System; küresel konumlama sistemi) zaman tahmini ve konum köprüsü. GNSS (Global Navigation Satellite System), GPS gibi uydu navigasyon sistemlerinin genel adıdır. Uygulama Android'in konum gözlemlerini ve NMEA (National Marine Electronics Association) biçimindeki metinsel zaman cümlelerini okur; bunları ADB (Android Debug Bridge) üzerinden JSON olarak Pi'ye sunar. UTC (Coordinated Universal Time) tahmini sistem saatini doğrudan değiştirmez. [ADB rehberi](../../docs/adb-guide.md).
 
-**[Güncel GPS APK dosyasını indir](https://github.com/FatihEdu/idproje1/releases/download/android-latest/GPS-Bridge-API17.apk)** · [Ana README](../../README.md) · [Teknik mimari](../../docs/architecture.md#gps-zaman-ve-konum-katmanı) · [Derleme ve yayınlama](../../docs/build-and-release.md)
+**[Güncel GPS APK dosyasını indir](https://github.com/FatihEdu/idproje1/releases/download/android-latest/GPS-Bridge-API17.apk)** · [Ana README](../../README.md) · [Teknik mimari](../../docs/architecture.md#gps-zaman-ve-konum-katmanı) · [Derleme ve yayınlama](../../docs/build-and-release.md) · [Terimler sözlüğü](../../docs/glossary.md)
 
 GPS köprüsü standart Android `LocationManager`, `LocationListener`, `GpsStatus` ve `GpsStatus.NmeaListener` arayüzlerini kullanır; Samsung FM Binder bağımlılığı yoktur. Min/targetSdk 17, geliştirme cihazı GT-I9060. Diğer telefon ve modern Android sürümlerinde fiziksel uyumluluk doğrulanmamıştır.
 
 ## Konum
+
+Fix, alıcının ürettiği konum çözümüdür. Callback, Android'in yeni gözlemi uygulamaya ilettiği çağrı; provider ise gözlemin geldiği konum sağlayıcısıdır. Accuracy, metre cinsinden tahmini konum doğruluğudur; bağımsız ölçüm garantisi değildir.
 
 `FMGPS_JSON` içindeki `position` nesnesi mevcut GPS_PROVIDER callback'inden üretilir; ek konum isteği, NMEA koordinat fallback'i veya internet yoktur. Sonlu ve geçerli koordinatlar, pozitif accuracy ve ilerleyen monotonic fix zamanı gerekir. Konum zaman doğrulamasından önce değerlendirilir. Maksimum yaş 120000 ms; geçersiz yeni gözlem önceki geçerli konumu silmez. Servis durduğunda veya provider kapandığında konum kullanılmaz. Koordinatlar kalıcı olarak saklanmaz. API17 mock-location tespiti ve bağımsız konum doğrulaması sağlamaz. Accuracy bir tahmindir. 0,0 geçerli olabilir; fix yoksa null döner.
 
 Pi, session, running, provider, position.valid, yaş ve accuracy alanlarını kontrol etmeli; geçersiz konumda mevcut frekansı korumalıdır. `VALID` bağımsız doğrulama anlamına gelmez.
 
 ## Saat politikası
+
+RMC (Recommended Minimum Specific GNSS Data) ve ZDA (Time & Date), NMEA cümle türleridir. Checksum, cümledeki byte'ların aktarım bütünlüğünü kontrol eden özet değerdir. Anchor, UTC gözlemi ve o anda okunan monotonik saatin eşleşmesidir; holdover yeni gözlem yokken aradan geçen süreyi bu UTC'ye ekleyerek yapılan tahmindir. Rollover, GPS hafta sayacı çevrimi nedeniyle tarihin 1024 hafta kayabilmesidir. [Konum ve zaman sözlüğü](../../docs/glossary.md#konum-ve-zaman).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/gps-time-policy-dark.svg">
