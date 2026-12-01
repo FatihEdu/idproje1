@@ -44,3 +44,58 @@ jobs:
           name: FMWeather_r8_CI_source
           path: /tmp/FMWeather_r8_CI_source.zip
           if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: android-latest-fm
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BUILD_FILE: FMWeather_Bridge_0.7r8_API17.apk
+      APK_NAME: FMWeather.apk
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: FMWeather_Bridge_0.7r8_API17
+          path: /tmp/apk
+      - name: Publish APK only if SHA-256 differs
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG=android-latest
+          FILE="/tmp/$APK_NAME"
+          cp "/tmp/apk/$BUILD_FILE" "$FILE"
+          test -s "$FILE"
+          NEW_SHA="sha256:$(sha256sum "$FILE" | cut -d' ' -f1)"
+
+          # The shared prerelease must be created once by the maintainer.
+          # API failures must never be mistaken for missing assets.
+          RELEASE=$(gh api "repos/$GH_REPO/releases/tags/$TAG")
+          ASSET=$(jq -c --arg name "$APK_NAME" \
+            '.assets[] | select(.name == $name)' <<< "$RELEASE")
+          OLD_SHA=""
+          if [[ -n "$ASSET" ]]; then
+            OLD_SHA=$(jq -r '.digest // empty' <<< "$ASSET")
+            if [[ ! "$OLD_SHA" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+              # Legacy assets may not expose a digest; compare the actual bytes.
+              gh release download "$TAG" --pattern "$APK_NAME" \
+                --output /tmp/previous.apk
+              OLD_SHA="sha256:$(sha256sum /tmp/previous.apk | cut -d' ' -f1)"
+            fi
+          fi
+
+          echo "New digest: $NEW_SHA"
+          echo "Old digest: ${OLD_SHA:-none}"
+          if [[ "$OLD_SHA" == "$NEW_SHA" ]]; then
+            echo "Identical APK; release left unchanged."
+            exit 0
+          fi
+
+          gh release upload "$TAG" "$FILE" --clobber
+          echo "Updated $APK_NAME in $TAG."
