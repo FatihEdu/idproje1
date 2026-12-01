@@ -4,7 +4,7 @@
 ## 1. Nihai teslim ve sınırlar
 
 - FM: `com.fmweather.grandneo.bridge07`, versionName 0.7.8, versionCode 15. GPS: `com.fmweather.grandneo.gpstime.v10`, versionName 0.10.0, versionCode 11.
-- Kaynaklar `Fatih/android/` altında; APK dosyaları GitHub Actions artifacts üzerinden indirilir.
+- Kaynaklar `Fatih/android/` altında; APK dosyaları [android-latest release](https://github.com/FatihEdu/idproje1/releases/tag/android-latest) üzerinden indirilir; derleme kaynak ZIP'leri Actions artifact olarak kalır.
 - Pi 400 ile USB üzerinden ADB, PCM, RDS ve GPS; AUX/kulaklık anten olarak kullanılır. Root, internet, Bluetooth veya harici ses kartı gerekmez. Uzun süreli güç ve USB kararlılığı henüz doğrulanmadı.
 - 7r8 cihazda FM, RDS, AF aç/kapat, PCM ve ACK testlerinden geçti. Yerel WAV kayıt 7r7'de doğrulandı; 7r8 yeniden kayıt testi yapılmadı. Analog ses dijital kayıt sırasında kesilebilir. AF gerçek geçişi ve GPS gerçek koordinat fix testi bekliyor.
 - GPS v10 koordinat API'si mevcut; fix yokken null döner. UTC tahmini kesin saat değildir. Pi üretim servisi ve LUT bu paketin parçası değildir.
@@ -26,8 +26,8 @@ adb -s "$SERIAL" shell dumpsys package com.fmweather.grandneo.gpstime.v10
 Beklenen cihaz GT-I9060 / SDK 17; kurulu proje paketleri yalnızca FM 7r8 ve GPS v10. Zaten kurulmuşsa tekrar kurmayın. Temiz cihaz için indirilen APK dosyalarının bulunduğu klasörde:
 
 ```bash
-adb -s "$SERIAL" install FMWeather_Bridge_0.7r8_API17.apk
-adb -s "$SERIAL" install app-debug.apk
+adb -s "$SERIAL" install FM-Bridge-GrandNeo-API17.apk
+adb -s "$SERIAL" install GPS-Bridge-API17.apk
 ```
 
 Güncellemede `install -r` kullanılabilir, ancak imza farklıysa işlem reddedilir. Otomatik uninstall/pm clear yapılmaz: ayarlar, özel kayıtlar ve RDS kuyruğu silinebilir. Mevcut APK'nın imza anahtarı arşive dahil değildir; sonraki sürümlerde kalıcı imza anahtarı yönetimi gerekir.
@@ -101,7 +101,7 @@ gps_dump
 
 `time_estimate_usable=true` ve `time_estimated_utc` null değilse hava durumu göstergesi için tahmini UTC alın. `time_quality` = GNSS_FIX_TIME / NMEA_TIME_UNVERIFIED / HOLDOVER / UNAVAILABLE. `time_source` = GPS_MONOTONIC / NMEA_MONOTONIC / UNAVAILABLE. `time_anchor_origin` GPS_FIX/RMC_A/RMC_V/ZDA olabilir. Mevcut 1024 haftalık rollover düzeltmesi, 2026–2044 takvim penceresi varsayımıyla yapılır; duvar saati fallback'i yoktur. Fix 60 s, NMEA 10 s, aynı boot'ta holdover en fazla 1 saat politika limitleridir; bunlar hassasiyet garantisi değildir. `time_is_authoritative_utc=false`, `time_accuracy_bound_ms=null`, `time_last_verified_sync_age_ms=null`. Fix yokken bile NMEA tahmini kullanılabilir; Pi sistem saatini körlemesine değiştirmeyin. Tahmin yoksa zamanı bilinmiyor/eskimiş gösterin.
 
-Konum: `position` nesnesini kullanın. `running=true`, `gps_provider_enabled=true`, `position.valid=true`, `position.state=VALID`, `source=GPS_PROVIDER`, sonlu enlem [-90,90], boylam [-180,180], pozitif `accuracy_m` ve `fix_age_ms` 0–120000 olmalı. Pi daha sıkı yaş/doğruluk sınırı koyabilir. `NO_FIX`, `STALE`, `STOPPED`, `PROVIDER_DISABLED` kullanılabilir koordinat değildir; null değerleri 0'a çevirmeyin. 0,0 gerçek bir koordinat olabilir. Koordinatlar saklanmaz; NMEA konum fallback yoktur. Konum doğruluğu sağlayıcı tahminidir; UTC doğruluğunu kanıtlamaz. Şehir eşleştirmesi Pi'de yapılır. v10 eski v09 özel zaman anchor'ını taşımaz. Eski v09 paketini birlikte çalıştırmayın. Kaynaktaki gps_acceptance.py FM r7 preflight içerir; r8 üzerinde değiştirmeden çalıştırmayın, doğrudan dumpsys kullanın.
+Konum: `position` nesnesini kullanın. `running=true`, `gps_provider_enabled=true`, `position.valid=true`, `position.state=VALID`, `source=GPS_PROVIDER`, sonlu enlem [-90,90], boylam [-180,180], pozitif `accuracy_m` ve `fix_age_ms` 0–120000 olmalı. Pi daha sıkı yaş/doğruluk sınırı koyabilir. `NO_FIX`, `STALE`, `STOPPED`, `PROVIDER_DISABLED` kullanılabilir koordinat değildir; null değerleri 0'a çevirmeyin. 0,0 gerçek bir koordinat olabilir. Koordinatlar saklanmaz; NMEA konum fallback yoktur. Konum doğruluğu sağlayıcı tahminidir; UTC doğruluğunu kanıtlamaz. Şehir eşleştirmesi Pi'de yapılır. v10 eski v09 özel zaman anchor'ını taşımaz. Eski v09 paketini birlikte çalıştırmayın. Kaynaktaki `gps_acceptance.py` FM 7r8 (versionCode 15) ve GPS v10 (versionCode 11) paketlerini kontrol eder; kabul testi öncesinde servisleri durdurun ve [GPS README](../android/gps/README.md) koşullarını izleyin.
 
 ## 6. Frekans seçimi (Pi politikası)
 
@@ -113,7 +113,7 @@ Frekans değiştirme, FM start/stop ve analog çıkış komutları aktif dijital
 
 ## 7. USB PCM streaming (FMP1)
 
-FM açık, anten bağlı, yerel kayıt durmuş olmalı. Kısa fiziksel test için repo içindeki `Fatih/android/fm/fm_stream.py` dosyasını kullanın. Script mevcut FM servisini açmaz; önce yukarıdaki adımlar gerekir. 5–600 saniye test eder, çıktı WAV ve JSON'dur.
+FM açık, anten bağlı, yerel kayıt durmuş olmalı. Kısa fiziksel test için repo içindeki `Fatih/android/fm/fm_stream.py` dosyasını kullanın. Script mevcut FM servisini açmaz; önce yukarıdaki adımlar gerekir. 5–3600 saniye test eder, çıktı WAV ve JSON'dur.
 
 ```bash
 python3 Fatih/android/fm/fm_stream.py --adb adb --serial "$SERIAL" \
@@ -208,4 +208,4 @@ ACK 128 başarılı; sonraki sayfa 129–256. Stream start 16181666 ve stop 1624
 
 ## 11. Kaynak ve derleme
 
-FM: [kaynak ve README](../android/fm/README.md). GPS: [kaynak ve README](../android/gps/README.md). Derleme adımları repo kökündeki `.github/workflows/` altında. Bu kılavuz Pi entegrasyon sözleşmesidir; hazır üretim servisi değildir.
+FM: [kaynak ve README](../android/fm/README.md). GPS: [kaynak ve README](../android/gps/README.md). Derleme adımları repo kökündeki `.github/workflows/` altında. Ayrıca [teknik mimari](architecture.md) ve [derleme/yayınlama](build-and-release.md) belgelerine bakın. Bu kılavuz Pi entegrasyon sözleşmesidir; hazır üretim servisi değildir.

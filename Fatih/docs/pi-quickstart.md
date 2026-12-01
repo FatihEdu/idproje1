@@ -1,7 +1,7 @@
 # FM Weather | Pi ADB cheatsheet
 FM 0.7.8 + GPS 0.10.0 · GT-I9060/API17 · 29.11.2026
 
-Arşiv kökünden çalıştır. APK/ altında iki kurulum dosyası bulunur. Zaten kuruluysa yeniden kurma.
+Repo kökünden çalıştır. APK dosyalarını [android-latest release](https://github.com/FatihEdu/idproje1/releases/tag/android-latest) üzerinden indir: [FM-Bridge-GrandNeo-API17.apk](https://github.com/FatihEdu/idproje1/releases/download/android-latest/FM-Bridge-GrandNeo-API17.apk) ve [GPS-Bridge-API17.apk](https://github.com/FatihEdu/idproje1/releases/download/android-latest/GPS-Bridge-API17.apk). Zaten kuruluysa yeniden kurma; imza uyuşmazlığında otomatik uninstall yapma. Kurulum için [ADB rehberi](adb-guide.md#2-kurulum-ve-bağlantı).
 
 ## 1. Bir kez: bağlantı ve komut yardımcıları (Bash)
 ```bash
@@ -68,7 +68,7 @@ Durdurma (kendi socket'ini kapattıktan sonra):
 fm audio_stream_stop; fd
 adb -s "$SERIAL" forward --remove "tcp:$HOST_PORT"
 ```
-STOPPED ve cleanup_unconfirmed=false. Test betiği kendi forward'ını temizler; manuel kaldırma gerekmez.
+STOPPED ve cleanup_unconfirmed=false. Test betiği 5–3600 saniye kabul eder, WAV ve JSON üretir; kendi forward'ını temizlemeyi dener. Stop onayı yoksa otomatik tekrar başlatma yapma.
 
 ## 5. Recovery
 ```bash

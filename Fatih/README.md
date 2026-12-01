@@ -1,31 +1,251 @@
-# FM Weather | Android köprüleri
+# FM Weather — Android donanım köprüleri
 
-Raspberry Pi 400 (veya muadili) üzerinde çalışan çevrimdışı meteoroloji projesi için Samsung Galaxy Grand Neo (GT-I9060) donanım erişimi. Android 4.2.2 / API 17 hedeflenir; root gerekmez.
+[![FM derleme](https://github.com/FatihEdu/idproje1/actions/workflows/fatih-fm.yml/badge.svg?branch=main)](https://github.com/FatihEdu/idproje1/actions/workflows/fatih-fm.yml)
+[![GPS derleme](https://github.com/FatihEdu/idproje1/actions/workflows/fatih-gps.yml/badge.svg?branch=main)](https://github.com/FatihEdu/idproje1/actions/workflows/fatih-gps.yml)
 
-## Bileşenler
+İstanbul Atlas Üniversitesi disiplinlerarası tasarım projesinin Android donanım erişim katmanı. Amaç, internet üzerinden hava durumu verisi almak yerine FM radyo yayınını yerel olarak dinleyebilen, konum ve zaman bilgilerini değerlendirebilen, Raspberry Pi 400 (veya muadili) üzerinde çevrimdışı çalışması hedeflenen bir meteoroloji sistemi geliştirmektir.
 
-| Bileşen | Sürüm | İşlev |
+Bu dizin, telefonun FM alıcısı ve GPS donanımını Pi'ye açan iki bağımsız, rootsuz Android uygulamasını, bilgisayar tarafındaki tanılama istemcilerini, otomatik testleri ve entegrasyon belgelerini içerir. Android uygulamaları birer donanım köprüsüdür; STT (sesten metne), bülten tespiti, LLM ile veri çıkarımı ve dashboard bu APK'ların içinde çalışmaz.
+
+## APK dosyalarını indir
+
+| Uygulama | Sürüm / versionCode | Hedef cihaz | İndirme |
+| --- | --- | --- | --- |
+| FM Bridge | 0.7.8 (7r8) / 15 | Samsung Galaxy Grand Neo GT-I9060, Android 4.2.2 (API 17) | [FM-Bridge-GrandNeo-API17.apk](https://github.com/FatihEdu/idproje1/releases/download/android-latest/FM-Bridge-GrandNeo-API17.apk) |
+| GPS Bridge | 0.10.0 (v10) / 11 | Android API 17; GT-I9060 üzerinde geliştirilmiştir | [GPS-Bridge-API17.apk](https://github.com/FatihEdu/idproje1/releases/download/android-latest/GPS-Bridge-API17.apk) |
+
+Güncel başarılı derlemeler tek bir [Android release'inde](https://github.com/FatihEdu/idproje1/releases/tag/android-latest) tutulur. Bağlantılar sabittir, dosyalar güncellenebilir. Bunlar geliştirme derlemeleridir; bağımsız cihaz sertifikasyonu veya kararlı üretim sürümü anlamına gelmez.
+
+> [!IMPORTANT]
+> FM uygulaması yalnızca API 17 ve `Build.MODEL == GT-I9060` koşulunu sağlayan cihazda donanım işlemlerini destekler. GPS uygulaması standart Android konum API'lerini kullanır; başka markalarda teorik olarak çalışabilir, ancak diğer cihazlar ve yeni Android sürümleri doğrulanmamıştır. İki APK'nın da minSdk ve targetSdk değeri 17'dir; bu bilgi tek başına cihaz uyumluluğu garantisi değildir.
+
+## İçindekiler
+
+- [Sistem mimarisi](#sistem-mimarisi)
+- [FM köprü uygulaması](#fm-köprü-uygulaması)
+- [GPS köprü uygulaması](#gps-köprü-uygulaması)
+- [Kurulum ve ilk kullanım](#kurulum-ve-ilk-kullanım)
+- [ADB ve veri sözleşmesi](#adb-ve-veri-sözleşmesi)
+- [USB üzerinden ses aktarımı](#usb-üzerinden-ses-aktarımı)
+- [Pi entegrasyonu](#pi-entegrasyonu)
+- [Kaynak kod organizasyonu](#kaynak-kod-organizasyonu)
+- [Derleme test ve yayınlama](#derleme-test-ve-yayınlama)
+- [Doğrulama durumu](#doğrulama-durumu)
+- [Teknik belgeler](#teknik-belgeler)
+
+## Sistem mimarisi
+
+```mermaid
+flowchart LR
+    RF[FM yayını] --> T[Samsung FM tuner]
+    ANT[Kablolu kulaklık / anten] --- T
+    GNSS[GNSS uyduları] --> G[GPS Time Bridge]
+    T --> F[FM Bridge]
+    F <-->|ADB komutları ve JSON| P[Pi donanım yöneticisi]
+    G <-->|ADB komutları ve JSON| P
+    F -->|USB / ADB forward / FMP1 PCM| P
+    P -->|WAV ve metadata| A[Ses ön işleme]
+    A --> S[STT]
+    S --> L[LLM / yapılandırılmış meteoroloji verisi]
+    L --> D[Dashboard]
+```
+
+Android katmanı donanımı kontrol eder ve gözlemleri aktarır. Pi tarafı frekans politikasını, kayıt zamanlamasını, verilerin kalıcı kaydını, olay ACK'lerini ve sonraki işleme aşamalarını yönetir. Şemadaki ön işleme/STT/LLM/dashboard, hedeflenen sistem akışıdır; bu klasörde tamamlanmış bileşenler olarak sunulmaz.
+
+| Tasarım kararı | Gerekçe |
+| --- | --- |
+| İki ayrı APK | FM üreticiye özgüdür; GPS farklı yaşam döngüsü ve standart Android API'lerine sahiptir. |
+| USB üzerinden ADB | Root veya telefonda ayrı web sunucusu gerektirmeden kontrol ve tanılama. |
+| FMP1 üzerinden ham PCM | Sıkıştırma kaybı olmadan ses; Pi'de işleme motoru seçimi serbest. |
+| Foreground service ve sınırlı wake lock | Ekran kapalı kullanım hedefi; kesintisiz çalışma garantisi değildir. |
+| Olay günlüğü ve ACK | RDS gözlemleri alındıktan sonra host tarafında kalıcı kayda alınabilir. |
+| Monotonik zaman | Android duvar saati hatalı olsa bile gözlemlerin yaşını hesaplayabilmek. |
+| Yerel işlem | Android köprülerinin çalışması için internet bağlantısı gerekmez; CI araçlarının indirilmesi ayrıdır. |
+
+## FM köprü uygulaması
+
+Paket: `com.fmweather.grandneo.bridge07` · Servis: `.FmService` · ADB çıktı işareti: `FMWEATHER_JSON:`.
+
+FM Bridge, Grand Neo'nun dahili FM donanımına üreticinin gizli Binder arayüzleri üzerinden ulaşır. Modern Samsung `SemFmPlayer` API'sine doğrudan bağımlı değildir; eski `FMPlayer` sistem servisi, `IFMPlayer` ve `IFMEventListener` arayüzleri, sabit transaction numaraları ve üreticiye özgü ses yönlendirmesi kullanılır. OEM framework dosyaları dağıtılmaz.
+
+| İşlev | Uygulama |
+| --- | --- |
+| FM açma/kapatma ve frekans | 87.500–108.000 kHz, 50 kHz adım; frekans `long` olarak gönderilir. |
+| Analog ses | Telefon hoparlörü veya kablolu kulaklık; Bluetooth modu kaldırılmıştır. |
+| USB dijital ses | FM_RX (9), 44.100 Hz, stereo, signed PCM16 LE. |
+| Yerel WAV | Telefon ortak depolamasında `Music/FMWeather/`; kayıt adı onayı ve eksik kayıt ayrımı. |
+| RDS | PS, RT, PI/ECC, ham RT+ etiketleri, AF olayları; canlı durum ve SQLite olay günlüğü. |
+| AF | Aç/kapa, durum okuma, geçiş iptal isteği; gerçek RF geçişi henüz doğrulanmamıştır. |
+| Tanılama | RSSI/SNR ham değerleri, durum yaşı, cevaplar, kuyruk ve ses sayaçları. |
+
+RDS'nin etkin olması, içerik alındığı anlamına gelmez. PS/RT alanları null olabilir; son gözlem yaşı ve frekans kontrol edilmelidir. Tam AF listesi, ham RDS blokları ve CT (Clock Time) bu Binder arayüzünde desteklenmez. RT+ altı ham tamsayı olarak aktarılır; PI/ECC ve RT+ için frekans aidiyeti kesin değildir.
+
+Ayrıntılar: [FM kaynak belgesi](android/fm/README.md), [teknik mimari](docs/architecture.md#fm-donanım-katmanı), [ADB rehberi](docs/adb-guide.md).
+
+## GPS köprü uygulaması
+
+Paket: `com.fmweather.grandneo.gpstime.v10` · Servis: `.GpsTimeService` · ADB çıktı işareti: `FMGPS_JSON:`.
+
+GPS Bridge, standart `LocationManager`, `LocationListener`, `GpsStatus` ve `GpsStatus.NmeaListener` arayüzlerini kullanır. İki farklı çıktı üretir: GPS sağlayıcısından konum ve GNSS/NMEA gözlemlerinden monotonik saate dayalı UTC tahmini. Konum fix'i olmadan NMEA zamanı gözlenebilir; bu, koordinat veya doğrulanmış saat elde edildiği anlamına gelmez.
+
+| Durum / kural | Açıklama |
+| --- | --- |
+| `GNSS_FIX_TIME` | En fazla 60 s yaşında kabul edilmiş canlı GPS zaman gözlemi. |
+| `NMEA_TIME_UNVERIFIED` | En fazla 10 s yaşında kabul edilmiş canlı RMC/ZDA zamanı. |
+| `HOLDOVER` | Aynı boot içinde en fazla 1 saatlik geçerli anchor üzerinden tahmin. |
+| `UNAVAILABLE` | Kullanılabilir zaman yok. |
+| GPS konumu | Sonlu koordinat, pozitif accuracy, ilerleyen fix zamanı; maksimum yaş 120 s. |
+| Rollover | 1024 haftalık tek düzeltme; 2026-01-01 dahil, 2045-01-01 hariç takvim penceresi. |
+| Güncelleme aralığı | 1.000–3.600.000 ms; GPS Location istek aralığı, NMEA hız garantisi değil. |
+
+Uygulama sistem saatini ayarlamaz, RTC/Android duvar saatini zaman tahmini girdisi olarak kullanmaz. `time_is_authoritative_utc=false`, `time_accuracy_bound_ms=null`. Pi sistem saati bu tahmine göre körlemesine değiştirilmemelidir. Konum yokken null değerleri sıfıra çevirmeyin. Koordinatlar kalıcı olarak saklanmaz; aynı boot içindeki zaman anchor'ları sınırlı sıklıkta saklanabilir.
+
+Ayrıntılar: [GPS kaynak belgesi](android/gps/README.md), [zaman ve konum mimarisi](docs/architecture.md#gps-zaman-ve-konum-katmanı).
+
+## Kurulum ve ilk kullanım
+
+Gerekenler: GT-I9060 / Android 4.2.2 (FM için), GPS donanımı, veri aktarabilen USB kablosu, FM anteni olarak uygun kablolu kulaklık/AUX bağlantısı, Pi veya bilgisayarda ADB. Python 3, host tanılama betikleri için gereklidir. Telefonda USB debugging ve GPS sağlayıcısı elle etkinleştirilmelidir.
+
+APK'ları yukarıdaki bağlantılardan indirip bulunduğunuz dizinde çalıştırın. Aşağıdaki örnekler Bash içindir; seri numarasını kendi cihazınızdan alın.
+
+```bash
+adb devices -l
+export SERIAL=YOUR_ADB_SERIAL
+adb -s "$SERIAL" shell getprop ro.product.model
+adb -s "$SERIAL" shell getprop ro.build.version.sdk
+adb -s "$SERIAL" install FM-Bridge-GrandNeo-API17.apk
+adb -s "$SERIAL" install GPS-Bridge-API17.apk
+```
+
+Kurulu uygulamalar için önce sürüm ve imza uyumluluğunu kontrol edin. `adb install -r` yalnız uyumlu imza ve sürümle kullanılabilir. İmza uyuşmazlığında otomatik uninstall veya `pm clear` yapmayın; ayarlar ve özel veriler kaybolabilir. CI anahtarları şu anda kalıcı değildir.
+
+Kurulumdan sonra [Pi hızlı başlangıç](docs/pi-quickstart.md) belgesindeki adımlarla FM/GPS servislerini başlatın. Aynı FM donanımını kullanan stok uygulamaları veya başka capture istemcilerini eşzamanlı çalıştırmayın.
+
+## ADB ve veri sözleşmesi
+
+Komutlar `am startservice` üzerinden, durum ve olaylar `dumpsys activity service` üzerinden alınır. Her yeni istek benzersiz `request_id`, negatif olmayan `sequence` ve `action` içermelidir. Örnek:
+
+```bash
+adb -s "$SERIAL" shell am startservice --user 0 \
+  -n com.fmweather.grandneo.bridge07/.FmService \
+  --es action start --es request_id fm_start_example_1 --ei sequence 1
+adb -s "$SERIAL" shell dumpsys activity service com.fmweather.grandneo.bridge07/.FmService
+```
+
+Örnek ID'yi her yeni işlemde değiştirin. `Starting service` yalnızca Android'in isteği teslim ettiğini gösterir. Snapshot içindeki `responses` listesinden ID, sequence, action ve `ok=true` eşleşmesini kontrol edin; ardından gerçek donanım durumunu doğrulayın. Komutları sıraya koyun. FM ve GPS servis girişleri manifestte `android.permission.DUMP` ile korunur. Telefonun ADB yetkisi güven sınırının parçasıdır.
+
+| Alan | Tüketici davranışı |
+| --- | --- |
+| `session_id` | Oturum değişiminde eski gözlem ve stream varsayımlarını sıfırla. |
+| `monotonic_ms`, yaş alanları | Cihaz içi süreleri ölç; doğrulanmış UTC olarak yorumlama. |
+| `fm`, `status_error`, `status_age_ms` | Son gözlemi değerlendir; null/eski değeri geçerli kabul etme. |
+| `rds`, `events`, `journal_overflow` | Canlı durum ile kalıcı olay kuyruğunu ayrı işle. |
+| `digital_audio` | Mod, durum, oturum, port, sayaçlar ve temizliği doğrula; token'ı gizli tut. |
+| `position`, `time_quality` | Konum ve zaman geçerliliğini ayrı değerlendir. |
+
+Tam komut listesi, alan anlamları, gerçek JSON örnekleri ve hata kurtarma adımları [ADB rehberinde](docs/adb-guide.md) bulunur.
+
+## USB üzerinden ses aktarımı
+
+FMP1, telefonun loopback TCP soketinden ADB port forwarding ile Pi'ye ulaşan ikili ses protokolüdür. Kontrol mesajları PCM kanalından ayrı olarak ADB üzerinden geçer. Tek stream istemcisi vardır; yerel WAV kaydı ve stream eşzamanlı kullanılamaz.
+
+| Parametre | Değer |
+| --- | --- |
+| Örnekleme | 44.100 Hz |
+| Kanallar / bit derinliği | 2 / 16 bit |
+| Kodlama | PCM_S16LE (interleaved L/R) |
+| Frame boyutu | 4 byte |
+| PCM veri hızı | 176.400 byte/s (1,4112 Mbit/s) |
+| Blok başlığı | 12 byte, big-endian `!qI` |
+| Payload | 4–8192 byte, 4'ün katı |
+| Tampon | 32 blok, dolduğunda eski blok düşürülür |
+
+Referans istemciyi kullanmak için FM önceden açık olmalı ve eski dijital oturum temiz kapanmış olmalıdır. Aşağıdaki komut repo kökünden çalıştırılır:
+
+```bash
+python3 Fatih/android/fm/fm_stream.py --serial "$SERIAL" \
+  --seconds 1200 --out capture.wav
+```
+
+İstemci 5–3600 saniye kabul eder ve WAV ile aynı isimli JSON raporu oluşturur. 20 dakika için nominal PCM boyutu 211,68 MB, bir saat için 635,04 MB'dır (ondalık MB, WAV başlığı hariç). Betik üretim scheduler'ı değildir. `STREAM_CAPTURED_UNVERIFIED` sesin otomatik dinlenip doğrulandığı anlamına gelmez; gap, durum ve stop kontrolü yapılır. Hata halinde kör tekrar başlatma yapılmamalıdır. Tam wire format, boşluk hesabı ve sayaçlar [teknik mimaride](docs/architecture.md#fmp1-ses-protokolü) açıklanmıştır.
+
+## Pi entegrasyonu
+
+[Nurettin'in Pi kontrol servisi](../Nurettin/) donanım kontrolü, FMP1 alımı, WAV ve JSON iş emri oluşturma gibi işlevleri içerir. `fm_stream.py` Android donanım protokolünün bağımsız tanılama istemcisidir; üretim servisiyle aynı anda tuner veya stream kontrolü yapmamalıdır.
+
+İlk açılışta GPS fix yoksa proje varsayılanı 103.000 kHz'dir. Geçerli konumla çevrimdışı verici LUT'u üzerinden seçim ve RDS istasyon kimliği denetimi Pi'nin sorumluluğudur; LUT bu Android kaynak paketine dahil değildir. GPS kaybı tek başına çalışan istasyonu değiştirmek için gerekçe değildir. AF'ye güvenmeden önce fiziksel geçiş testi gerekir. Ses ön işleme ve bülten segmentasyonu ayrı bir katman olarak tasarlanmalıdır; mevcut Android klasörü bunları içermez.
+
+## Kaynak kod organizasyonu
+
+```text
+Fatih/
+├── README.md
+├── android/
+│   ├── fm/
+│   │   ├── README.md
+│   │   ├── fm_stream.py
+│   │   ├── android/fm-bridge/       # Java, manifest, resources, Gradle metadatası
+│   │   ├── scripts/                # API17 derleme, test, toolchain indirme
+│   │   ├── tests/                  # Java ve Python regresyonları
+│   │   └── third_party/            # Araç zinciri kilit dosyası
+│   └── gps/
+│       ├── README.md
+│       ├── app/                    # Java, manifest, resources
+│       ├── gps_time_client.py
+│       ├── gps_acceptance.py
+│       ├── gps_test.cmd
+│       ├── list_project_apps.cmd
+│       ├── tests/                  # Java/Python ve NMEA replay verisi
+│       └── build.gradle, settings.gradle, gradle.properties
+└── docs/
+    ├── architecture.md
+    ├── build-and-release.md
+    ├── adb-guide.md
+    └── pi-quickstart.md
+```
+
+Workflow giriş noktaları repo kökündeki [`.github/workflows/`](../.github/workflows/) dizinindedir; kaynaklar kendi bileşen klasörlerinde kalır.
+
+## Derleme test ve yayınlama
+
+| | FM | GPS |
 | --- | --- | --- |
-| [FM Bridge](android/fm/) | 0.7.8 (7r8) | FM, RDS, AF, USB PCM, WAV kayıt |
-| [GPS Bridge](android/gps/) | 0.10.0 (v10) | GPS konumu ve UTC tahmini |
+| Java | ECJ 3.33.0, Java 7 kaynak hedefi, JDK 17 runtime | Java 7 kaynak/hedef, JDK 17 |
+| Android | Gerçek Platform 17 stubları, DEX035, v1 imza | compileSdk 35, min/targetSdk 17, Gradle debug APK |
+| Araç zinciri | SHA-256 kilitli Platform 17, Build-Tools 35, ECJ | Gradle 8.9, AGP 8.7.3 |
+| CI | [fatih-fm.yml](../.github/workflows/fatih-fm.yml) | [fatih-gps.yml](../.github/workflows/fatih-gps.yml) |
 
-Pi → ADB → Android servisleri; ses, USB üzerinden FMP1 PCM olarak Pi'ye aktarılabilir. AUX/kulaklık anten görevi görür. STT ve meteoroloji çıkarımı bu bileşenin kapsamı dışındadır.
+Her workflow yalnız ilgili bileşen yolu veya kendi YAML dosyası değiştiğinde `main` push / `main` hedefli PR için çalışır; manuel çalıştırma da desteklenir. Testlerden sonra APK ve o commit'e ait kaynak ZIP Actions artifact olarak saklanır. Başarılı `main` push veya manuel build'de ayrı `publish` job'u APK'nın SHA-256 değerini ortak release'deki dosya ile karşılaştırır. Aynıysa yükleme yapmaz. PR'larda release yayını yoktur. `Fatih/README.md` ve `Fatih/docs/` güncellemeleri mevcut filtrelerle tek başına Android build'i başlatmaz.
 
-## Başlangıç
-
-1. [GitHub Actions](https://github.com/FatihEdu/idproje1/actions) üzerinden ilgili APK artifact'ını indir.
-2. Telefonda USB debugging ve GPS ayarını aç, anteni bağla.
-3. `adb devices -l` ile bağlantıyı kontrol et.
-4. [Pi hızlı başlangıç](docs/pi-quickstart.md) ve [ADB API rehberi](docs/adb-guide.md) adımlarını uygula.
-
-CI imzası mevcut APK imzasından farklı olabilir. İmza uyuşmazlığında otomatik kaldırma yapma; özel uygulama verileri kaybolabilir.
-
-## Derleme ve test
-
-Repo kökündeki `fatih-fm.yml` ve `fatih-gps.yml` bağımsız çalışır. İlgili kaynak değişiklikleri, pull request veya manuel Actions çalıştırması ile tetiklenir. FM sabitlenmiş API17 araç zincirini, GPS Gradle 8.9 ve SDK 35'i kullanır. APK ve kaynak ZIP çıktıları Actions artifacts olarak yayımlanır. SDK, APK ve özel imzalama anahtarları Git'e eklenmez.
+> [!NOTE]
+> SHA-256 denetimi dosya tekrar yüklemesini engeller, derlemeyi engellemez. Kalıcı imzalama anahtarı ve birebir tekrarlanabilir build henüz yapılandırılmadığından aynı kaynak yeni APK hash'i üretebilir. Release değiştirilebilir niteliktedir; tag güncel APK'ların tam kaynak commit'ini tek başına temsil etmeyebilir. Ayrıntılar [derleme ve yayınlama rehberinde](docs/build-and-release.md).
 
 ## Doğrulama durumu
 
-29 Kasım 2026 cihaz kayıtlarında FM/RDS, AF açma-kapama, PCM ve ACK gözlemleri başarılı. Yerel WAV kayıt önceki sürümde doğrulandı; r8 yeniden kayıt, gerçek AF geçişi, GPS koordinat fix ve uzun süreli güç/USB kararlılığı henüz doğrulanmadı. GPS UTC tahmini kesin saat kaynağı değildir. Ayrıntılar [ADB rehberinde](docs/adb-guide.md).
+1 Aralık 2026 itibarıyla [FM CI](https://github.com/FatihEdu/idproje1/actions/runs/46659373200) ve [GPS CI](https://github.com/FatihEdu/idproje1/actions/runs/46659373242) `8e299c60f812a0e3f27679f1cea91e8f8ad5294b` üzerinden başarılı tamamlandı ve iki APK ortak release'e yüklendi. Bu CI sonucu fiziksel telefon veya Pi testinin yerini tutmaz.
 
-Kaynak temeli: FM `63c33c16ba02bb9aef4f389a12679added242be7`, GPS `e688ac5b8b578489acdef048302247369818e0d2`. Java uygulama kaynakları korunmuştur; host araçları, test bağlantıları ve CI yolları monorepo için düzenlenmiştir.
+| Doğrulama | Durum |
+| --- | --- |
+| FM 7r8 ve GPS v10 Java/Python CI testleri, APK derleme, ilk release yayını | Başarılı |
+| FM/RDS, AF açma-kapatma, USB PCM ve olay ACK (29 Kasım cihaz kayıtları) | Gözlendi |
+| 60 saniye PCM alımı | 2.648.064 frame; alıcı gap=0; stop doğrulandı; native kayıp yokluğu kanıtlanmadı |
+| Telefon tarafında yerel WAV | 7r7'de doğrulandı; 7r8 yeniden kayıt testi bekliyor |
+| GPS NMEA no-fix zaman tahmini | Gözlendi; kesin UTC değil |
+| Gerçek AF RF geçişi, GPS gerçek koordinat fix | Bekliyor |
+| Uzun süreli güç/USB, reboot, Pi uçtan uca kabul | Bekliyor |
+| Aynı hash ile gerçek CI no-op, kalıcı imza, deterministik APK | Henüz doğrulanmadı / yapılandırılmadı |
+
+Fiziksel kanıt örnekleri [ADB rehberinde](docs/adb-guide.md#10-fiziksel-kabul-ve-gerçek-örnekler). Yeni fiziksel ölçüm yapılmadan sonuçlar genişletilmemelidir.
+
+## Teknik belgeler
+
+| Belge | İçerik |
+| --- | --- |
+| [Teknik mimari](docs/architecture.md) | Java bileşenleri, Binder, RDS, FMP1, GPS zaman politikası ve Pi sınırları |
+| [ADB kullanım ve entegrasyon rehberi](docs/adb-guide.md) | Kurulum, komut sözleşmesi, ACK, veri alanları, kurtarma ve cihaz testleri |
+| [Pi hızlı başlangıç](docs/pi-quickstart.md) | Bash komutları ve günlük tanılama |
+| [Derleme ve yayınlama](docs/build-and-release.md) | Yerel CI karşılığı, test matrisi, APK doğrulama ve release sınırlamaları |
+| [FM ayrıntıları](android/fm/README.md) | RDS, AF, WAV ve FMP1 sözleşmesi |
+| [GPS ayrıntıları](android/gps/README.md) | Konum, NMEA, saat politikası ve kabul testi |
+
+Kaynak temeli: FM `63c33c16ba02bb9aef4f389a12679added242be7`, GPS `e688ac5b8b578489acdef048302247369818e0d2` (önceki geliştirme paketlerinin referansları). Güncel monorepo kaynağı ve CI çalıştırma kayıtları esas alınmalıdır. Bu dokümantasyon güncellemesi uygulama kodlarını veya workflow'ları değiştirmez.
