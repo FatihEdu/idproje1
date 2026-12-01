@@ -2,10 +2,16 @@ name: FM Weather r8 API17
 on:
   push:
     branches: [main]
-    paths: ['Fatih/android/fm/**', '.github/workflows/fatih-fm.yml']
+    paths:
+      - 'Fatih/android/fm/**'
+      - '!Fatih/android/fm/**/*.md'
+      - '.github/workflows/fatih-fm.yml'
   pull_request:
     branches: [main]
-    paths: ['Fatih/android/fm/**', '.github/workflows/fatih-fm.yml']
+    paths:
+      - 'Fatih/android/fm/**'
+      - '!Fatih/android/fm/**/*.md'
+      - '.github/workflows/fatih-fm.yml'
   workflow_dispatch:
 jobs:
   build:

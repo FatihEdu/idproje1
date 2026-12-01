@@ -2,11 +2,15 @@ name: Grand Neo GPS Time APK v10
 on:
   push:
     branches: [main]
-    paths: ['Fatih/android/gps/**', '.github/workflows/fatih-gps.yml']
+    paths:
+      - 'Fatih/android/gps/**'
+      - '!Fatih/android/gps/**/*.md'
+      - '.github/workflows/fatih-gps.yml'
   pull_request:
     branches: [main]
     paths:
       - 'Fatih/android/gps/**'
+      - '!Fatih/android/gps/**/*.md'
       - '.github/workflows/fatih-gps.yml'
   workflow_dispatch:
 
