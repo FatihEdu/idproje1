@@ -75,7 +75,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       BUILD_FILE: app-debug.apk
-      APK_NAME: GPSTime.apk
+      APK_NAME: GPS-Bridge-API17.apk
     steps:
       - uses: actions/download-artifact@v4
         with:

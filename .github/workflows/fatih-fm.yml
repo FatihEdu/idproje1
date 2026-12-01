@@ -58,7 +58,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       BUILD_FILE: FMWeather_Bridge_0.7r8_API17.apk
-      APK_NAME: FMWeather.apk
+      APK_NAME: FM-Bridge-GrandNeo-API17.apk
     steps:
       - uses: actions/download-artifact@v4
         with:
