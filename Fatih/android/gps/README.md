@@ -4,6 +4,10 @@
 
 Rootsuz GPS zaman tahmini ve konum köprüsü. [ADB rehberi](../../docs/adb-guide.md).
 
+**[Güncel GPS APK dosyasını indir](https://github.com/FatihEdu/idproje1/releases/download/android-latest/GPS-Bridge-API17.apk)** · [Ana README](../../README.md) · [Teknik mimari](../../docs/architecture.md#gps-zaman-ve-konum-katmanı) · [Derleme ve yayınlama](../../docs/build-and-release.md)
+
+GPS köprüsü standart Android `LocationManager`, `LocationListener`, `GpsStatus` ve `GpsStatus.NmeaListener` arayüzlerini kullanır; Samsung FM Binder bağımlılığı yoktur. Min/targetSdk 17, geliştirme cihazı GT-I9060. Diğer telefon ve modern Android sürümlerinde fiziksel uyumluluk doğrulanmamıştır.
+
 ## Konum
 
 `FMGPS_JSON` içindeki `position` nesnesi mevcut GPS_PROVIDER callback'inden üretilir; ek konum isteği, NMEA koordinat fallback'i veya internet yoktur. Sonlu ve geçerli koordinatlar, pozitif accuracy ve ilerleyen monotonic fix zamanı gerekir. Konum zaman doğrulamasından önce değerlendirilir. Maksimum yaş 120000 ms; geçersiz yeni gözlem önceki geçerli konumu silmez. Servis durduğunda veya provider kapandığında konum kullanılmaz. Koordinatlar kalıcı olarak saklanmaz. API17 mock-location tespiti ve bağımsız konum doğrulaması sağlamaz. Accuracy bir tahmindir. 0,0 geçerli olabilir; fix yoksa null döner.
@@ -12,11 +16,23 @@ Pi, session, running, provider, position.valid, yaş ve accuracy alanlarını ko
 
 ## Saat politikası
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/gps-time-policy-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="../../docs/assets/gps-time-policy.svg">
+  <img alt="GPS ve NMEA anchor seçimi" src="../../docs/assets/gps-time-policy.svg">
+</picture>
+
 - RMC/ZDA için checksum ve takvim doğrulaması gerekir; leap second reddedilir. RMC A/V kabul edilir. İki ilerleyen gözlem (en fazla 10 s aralık, en fazla 2 s fark) gerekir; tekrarlar yaşı sıfırlamaz.
 - 1024 haftalık rollover yalnız sabit 2026-01-01 dahil / 2045-01-01 hariç pencereye göre düzeltilir. Pencere dışında tarih reddedilir; ikinci rollover otomatik uygulanmaz.
 - GPS fix en fazla 60 s, NMEA en fazla 10 s, aynı boot içindeki holdover en fazla 1 saat. Boot UUID değişirse anchor geri yüklenmez. Kalıcılık dakikada en fazla bir yazımdır; Android duvar saati tahminde kullanılmaz.
 - `time_is_authoritative_utc=false`; `time_accuracy_bound_ms` ve `time_last_verified_sync_age_ms` null. Monotonic osilatör kayabilir, yeni anchor ile saat sıçrayabilir.
 - `time_quality`: GNSS_FIX_TIME, NMEA_TIME_UNVERIFIED, HOLDOVER, UNAVAILABLE. `time_source`: GPS_MONOTONIC, NMEA_MONOTONIC, UNAVAILABLE. `time_anchor_origin`: GPS_FIX, RMC_A, RMC_V, ZDA. `time_estimated_utc` ve `time_estimate_usable` birlikte değerlendirilir.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/gps-week-rollover-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="../../docs/assets/gps-week-rollover.svg">
+  <img alt="1024 haftalık GPS rollover ve tarih kabul penceresi" src="../../docs/assets/gps-week-rollover.svg">
+</picture>
 
 ## ADB
 

@@ -34,6 +34,12 @@ Güncellemede `install -r` kullanılabilir, ancak imza farklıysa işlem reddedi
 
 ## 3. Komut zarfı ve yanıt doğrulama
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/adb-command-lifecycle-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/adb-command-lifecycle.svg">
+  <img alt="ADB komut gönderimi, donanım işlemi, dumpsys ve yanıt eşleştirme" src="assets/adb-command-lifecycle.svg">
+</picture>
+
 FM komutları `com.fmweather.grandneo.bridge07/.FmService`; GPS komutları `com.fmweather.grandneo.gpstime.v10/.GpsTimeService`. ADB `Starting service` yazısı, işin başarılı olduğu anlamına gelmez. Her yeni işlemde benzersiz request_id ve negatif olmayan int sequence kullanın. Aşağıdaki Bash yardımcıları komutu gönderir ve sonradan eşleştirmek için kimliği yazdırır; kendileri ACK beklemez. `timeout` Linux host komutudur. Üretimde aynı işi Python subprocess ve JSON parser ile yapın.
 
 ```bash

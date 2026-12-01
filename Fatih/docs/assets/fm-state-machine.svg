@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" role="img" aria-labelledby="title desc">
+  <title id="title">RDS · Canlı durum seçimi</title>
+  <desc id="desc">Durumlar bir gözlem sınıflandırmasıdır; donanımın kesintisiz alım kanıtı değildir.</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#52647a"/></marker></defs>
+  <rect x="1" y="1" width="958" height="498" rx="18" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="28" y="38" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="#18263a">RDS · Canlı durum seçimi</text>
+  <text x="28" y="64" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#52647a">Durumlar bir gözlem sınıflandırmasıdır; donanımın kesintisiz alım kanıtı değildir.</text>
+  <rect x="42" y="91" width="500" height="47" rx="10" fill="#edf1f5" stroke="#64748b" stroke-width="1.5"/>
+  <text x="292.0" y="119.5" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18263a">FM kapalı mı?</text>
+  <rect x="660" y="91" width="258" height="47" rx="10" fill="#fff0d6" stroke="#a96817" stroke-width="1.5"/>
+  <text x="789.0" y="119.5" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18263a">FM_OFF</text>
+  <path d="M542 114 L660 114" fill="none" stroke="#52647a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="599" y="106" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#334155">Evet</text>
+  <path d="M292 138 L292 159" fill="none" stroke="#52647a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="325" y="153" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#334155">Hayır</text>
+  <rect x="42" y="159" width="500" height="47" rx="10" fill="#edf1f5" stroke="#64748b" stroke-width="1.5"/>
+  <text x="292.0" y="187.5" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18263a">RDS bayrağı kapalı mı?</text>
+  <rect x="660" y="159" width="258" height="47" rx="10" fill="#fff0d6" stroke="#a96817" stroke-width="1.5"/>
+  <text x="789.0" y="187.5" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18263a">DISABLED</text>
+  <path d="M542 182 L660 182" fill="none" stroke="#52647a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="599" y="174" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#334155">Evet</text>
+  <path d="M292 206 L292 227" fill="none" stroke="#52647a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="325" y="221" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#334155">Hayır</text>
+  <rect x="42" y="227" width="500" height="47" rx="10" fill="#edf1f5" stroke="#64748b" stroke-width="1.5"/>
+  <text x="292.0" y="255.5" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18263a">Kabul kapısı kapalı mı?</text>
+  <rect x="660" y="227" width="258" height="47" rx="10" fill="#fff0d6" stroke="#a96817" stroke-width="1.5"/>
+  <text x="789.0" y="255.5" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18263a">NOT_ARMED</text>
+  <path d="M542 250 L660 250" fill="none" stroke="#52647a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="599" y="242" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#334155">Evet</text>
+  <path d="M292 274 L292 295" fill="none" stroke="#52647a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="325" y="289" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#334155">Hayır</text>
+  <rect x="42" y="295" width="500" height="47" rx="10" fill="#edf1f5" stroke="#64748b" stroke-width="1.5"/>
+  <text x="292.0" y="323.5" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18263a">Kabul edilmiş callback yok mu?</text>
+  <rect x="660" y="295" width="258" height="47" rx="10" fill="#fff0d6" stroke="#a96817" stroke-width="1.5"/>
+  <text x="789.0" y="323.5" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18263a">WAITING</text>
+  <path d="M542 318 L660 318" fill="none" stroke="#52647a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="599" y="310" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#334155">Evet</text>
+  <path d="M292 342 L292 363" fill="none" stroke="#52647a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="325" y="357" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#334155">Hayır</text>
+  <rect x="42" y="363" width="500" height="47" rx="10" fill="#edf1f5" stroke="#64748b" stroke-width="1.5"/>
+  <text x="292.0" y="391.5" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18263a">Son kabul edilmiş callback ≤ 15 s?</text>
+  <rect x="660" y="363" width="258" height="47" rx="10" fill="#e4f5ec" stroke="#23784d" stroke-width="1.5"/>
+  <text x="789.0" y="391.5" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18263a">RECEIVING</text>
+  <path d="M542 386 L660 386" fill="none" stroke="#52647a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="599" y="378" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#334155">Evet</text>
+  <path d="M292 410 L292 437" fill="none" stroke="#52647a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <rect x="170" y="437" width="244" height="36" rx="10" fill="#fce8e7" stroke="#b34b48" stroke-width="1.5"/>
+  <text x="292.0" y="460.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18263a">STALE</text>
+  <text x="325" y="429" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#18263a">Hayır</text>
+</svg>

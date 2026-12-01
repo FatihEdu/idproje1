@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" role="img" aria-labelledby="title desc">
+  <title id="title">GPS · UTC tahmin politikası</title>
+  <desc id="desc">Location ve NMEA gözlemleri ayrı anchor üretir; öncelik sırasıyla seçim yapılır.</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#a3b3c7"/></marker></defs>
+  <rect x="1" y="1" width="958" height="498" rx="18" fill="#0d1117" stroke="#30363d"/>
+  <text x="28" y="38" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="#e6edf3">GPS · UTC tahmin politikası</text>
+  <text x="28" y="64" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#a3b3c7">Location ve NMEA gözlemleri ayrı anchor üretir; öncelik sırasıyla seçim yapılır.</text>
+  <rect x="35" y="94" width="395" height="69" rx="10" fill="#162b45" stroke="#79b8ff" stroke-width="1.5"/>
+  <text x="232.5" y="123.5" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">GPS fix doğrulaması</text>
+  <text x="232.5" y="143.5" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">GPS_PROVIDER · ilerleyen fix</text>
+  <rect x="530" y="94" width="395" height="69" rx="10" fill="#2c2145" stroke="#c19bff" stroke-width="1.5"/>
+  <text x="727.5" y="123.5" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">NMEA doğrulaması</text>
+  <text x="727.5" y="143.5" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">RMC A/V veya ZDA · 2 gözlem</text>
+  <rect x="280" y="205" width="400" height="58" rx="10" fill="#21262d" stroke="#8b9bb0" stroke-width="1.5"/>
+  <text x="480.0" y="239.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">ClockPolicy · geçerli anchor seç</text>
+  <path d="M232 163 L232 184 L390 184 L390 205" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M727 163 L727 184 L570 184 L570 205" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <rect x="22" y="312" width="214" height="72" rx="10" fill="#162b45" stroke="#79b8ff" stroke-width="1.5"/>
+  <text x="129.0" y="343.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">GNSS_FIX_TIME</text>
+  <text x="129.0" y="363.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">Canlı fix ≤ 60 s</text>
+  <path d="M480 263 L480 282 L129 282 L129 312" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="153" y="301" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#e6edf3">1.</text>
+  <rect x="256" y="312" width="214" height="72" rx="10" fill="#2c2145" stroke="#c19bff" stroke-width="1.5"/>
+  <text x="363.0" y="343.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">NMEA_TIME_UNVERIFIED</text>
+  <text x="363.0" y="363.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">Canlı NMEA ≤ 10 s</text>
+  <path d="M480 263 L480 282 L363 282 L363 312" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="387" y="301" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#e6edf3">2.</text>
+  <rect x="490" y="312" width="214" height="72" rx="10" fill="#382b16" stroke="#e3b341" stroke-width="1.5"/>
+  <text x="597.0" y="343.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">HOLDOVER</text>
+  <text x="597.0" y="363.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">En yeni anchor ≤ 1 saat</text>
+  <path d="M480 263 L480 282 L597 282 L597 312" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="621" y="301" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#e6edf3">3.</text>
+  <rect x="724" y="312" width="214" height="72" rx="10" fill="#3a2025" stroke="#ff7b72" stroke-width="1.5"/>
+  <text x="831.0" y="343.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">UNAVAILABLE</text>
+  <text x="831.0" y="363.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">Geçerli anchor yok</text>
+  <path d="M480 263 L480 282 L831 282 L831 312" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="855" y="301" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#e6edf3">4.</text>
+  <text x="480" y="424" font-family="ui-monospace, monospace" font-size="17" font-weight="700" text-anchor="middle" fill="#e6edf3">estimated_utc = anchor.utc + (elapsed_now − anchor.mono)</text>
+  <text x="28" y="482" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#a3b3c7">time_is_authoritative_utc = false · time_accuracy_bound_ms = null</text>
+</svg>

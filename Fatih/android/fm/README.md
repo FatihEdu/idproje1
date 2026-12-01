@@ -4,7 +4,24 @@
 
 Samsung FM alıcısını ADB üzerinden yönetir; RDS, USB PCM ve yerel WAV kaydı sağlar. Bluetooth playback desteklenmez. Kurulum ve tam komut sözleşmesi: [ADB rehberi](../../docs/adb-guide.md).
 
+**[Güncel FM APK dosyasını indir](https://github.com/FatihEdu/idproje1/releases/download/android-latest/FM-Bridge-GrandNeo-API17.apk)** · [Ana README](../../README.md) · [Teknik mimari](../../docs/architecture.md#fm-donanım-katmanı) · [Derleme ve yayınlama](../../docs/build-and-release.md)
+
+> [!IMPORTANT]
+> FM donanım işlemleri GT-I9060 / API 17 ile sınırlıdır. Standart Android FM API değildir; Samsung `FMPlayer`, özel Binder transaction kodları ve ses yönlendirmesine bağımlıdır. Kurulumda imza uyuşmazlığı yaşanırsa otomatik uninstall yapmayın.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/samsung-binder-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="../../docs/assets/samsung-binder.svg">
+  <img alt="Samsung FM özel Binder erişimi" src="../../docs/assets/samsung-binder.svg">
+</picture>
+
 ## RDS
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/rds-event-lifecycle-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="../../docs/assets/rds-event-lifecycle.svg">
+  <img alt="RDS olaylarının kalıcı kayıt ve ACK sırası" src="../../docs/assets/rds-event-lifecycle.svg">
+</picture>
 - FM kapalıyken rds_on/off yalnızca istenen tercihi değiştirir. Donanıma RDS açma işlemi gönderilmez. FM start/restore ve tune, istenen RDS açık ise donanımda OFF -> ON döngüsü ve bayrak readback yapar. rds_on açık bayrakta dahi aynı döngüyü yapar. Başarısız işlem veri kabul kapısını kapatır. Durum callback'leri journal'a yazılır; gecikmiş lifecycle callback'leri artık kabul kapısını değiştirmez. Otomatik tekrarlı recovery yok: Pi gerektiğinde rds_on gönderir.
 - `fm.rds_enabled`: gerçek Samsung bayrağı (FM kapalıyken bayrak eski olabilir). `fm.rds_requested`: kayıtlı istek. `fm.rds_reception_state`: FM_OFF / DISABLED / NOT_ARMED / WAITING / RECEIVING / STALE (15 saniyeden eski son kabul edilmiş callback). RECEIVING bir callback gözlemi, kesintisiz RDS veya tüm grupların alımı garantisi değildir.
 - Eski PS, RT, content_age_ms alanları korunur. `ps_age_ms`, `rt_age_ms`, `rt_plus_tags`, `rt_plus_age_ms`, `pi`, `ecc`, `pi_age_ms`, `ecc_age_ms`, `af_started_age_ms`, `af_received_frequency_khz`, `af_received_age_ms`, `last_any_age_ms` eklendi. Yaşlar monotonic ms, yoksa null. `last_any` kabul edilen PS/RT (boş callback dahil), RT+, PI/ECC ve AF callback'lerini kapsar; RDS aç/kapa olayını kapsamaz. Geçmiş olaylar journal'da kalır. Tune veya RDS reset'te canlı alanlar temizlenir. Gözlenen otomatik kanal değişiminde istasyona bağlı alanlar temizlenir, son AF olayı korunur. 15 saniyelik gösterge bir heuristik, sabit PS ve seyrek PI/ECC daha eski olabilir. RDS kapalı veya status ile kanal uyuşmazsa canlı değerler null. UI son alınan değeri yaşla gösterir; eski değer işaretlenir.
@@ -35,15 +52,15 @@ adb shell am startservice --user 0 -n com.fmweather.grandneo.bridge07/.FmService
 Her komutun request_id benzersiz ve sequence >=0 olmalı. Komut yanıtını `responses` dizisinden ID/action/sequence eşleştirerek doğrula. Aşağıdaki örnekler benzersiz ID'ler içerir; tekrar çalıştırırken değiştir.
 
 ```
-adb shell am startservice --user 0 -n com.fmweather.grandneo.bridge07/.FmService --es action start --es request_id r7_start_1 --ei sequence 1
-adb shell am startservice --user 0 -n com.fmweather.grandneo.bridge07/.FmService --es action audio_record_start --es request_id r7_rec_2 --ei sequence 2
+adb shell am startservice --user 0 -n com.fmweather.grandneo.bridge07/.FmService --es action start --es request_id r8_record_start_1 --ei sequence 1
+adb shell am startservice --user 0 -n com.fmweather.grandneo.bridge07/.FmService --es action audio_record_start --es request_id r8_record_begin_2 --ei sequence 2
 adb shell dumpsys activity service com.fmweather.grandneo.bridge07/.FmService
-adb shell am startservice --user 0 -n com.fmweather.grandneo.bridge07/.FmService --es action audio_record_stop --es request_id r7_rec_3 --ei sequence 3
+adb shell am startservice --user 0 -n com.fmweather.grandneo.bridge07/.FmService --es action audio_record_stop --es request_id r8_record_stop_3 --ei sequence 3
 adb shell dumpsys activity service com.fmweather.grandneo.bridge07/.FmService
 ```
-`FMWEATHER_JSON:` içindeki `digital_audio.recording_pending.recording_id` değerini kullan. Varsayılan adı onaylamak için filename vermeme:
+`FMWEATHER_JSON:` içindeki `digital_audio.recording_pending.recording_id` değerini kullan. Varsayılan adı onaylamak için filename vermeyin:
 ```
-adb shell am startservice --user 0 -n com.fmweather.grandneo.bridge07/.FmService --es action audio_record_save --es request_id r7_save_4 --ei sequence 4 --es recording_id UUID_BURAYA
+adb shell am startservice --user 0 -n com.fmweather.grandneo.bridge07/.FmService --es action audio_record_save --es request_id r8_record_save_4 --ei sequence 4 --es recording_id UUID_BURAYA
 ```
 Özel isim için ekle `--es filename radyo_kaydi.wav`; boşluklu isimlerin shell quoting'i host'a bağlıdır, UI ile de değiştirilebilir. Dosya adı/path traversal/geçersiz karakter ve mevcut hedef çakışması reddedilir. `last_saved_recording` tam yolunu verir (bu son-yol bilgisi process içi; dosya kalıcıdır); `recording_directory`, `recording_incomplete_count`, `recording_frames`, `recording_store_error` durum alanları. `recording_pending` null değilse isim onayı gerekir. `partial=true` ise kayıt eksik olabilir. 
 ```
@@ -52,12 +69,20 @@ adb pull /sdcard/Music/FMWeather FM_Recordings
 
 ## FMP1 protokolü
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/fmp1-packet-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="../../docs/assets/fmp1-packet.svg">
+  <img alt="FMP1 binary blok yapısı" src="../../docs/assets/fmp1-packet.svg">
+</picture>
+
 1. `status` ve `dumpsys` → `FMWEATHER_JSON:` → `digital_audio`. `mode=stream`, `state=RUNNING`, `session_id`, `port`, `token` (32 hex char, yerel erişim yetkisi) oku. Token'ı loglama veya dashboard'a yayınlama.
 2. `adb -s SERIAL forward tcp:0 tcp:DEVICE_PORT` yerel port döndürür. `127.0.0.1:HOST_PORT` bağlan. Telefonda yalnız loopback TCP dinlenir. DUMP erişimi olmayan uygulamaların bağlantı denemeleri için rastgele oturum token'ı gerekir. Aynı anda tek istemci.
 3. ASCII token + LF gönder; sunucu ASCII `FMP1 SESSION_ID\n` döndürür (SESSION_ID gerçek UUID). Her blok: big endian signed int64 `first_frame`, big endian uint32 `payload_bytes`, ardından ham PCM little endian signed 16 bit interleaved L/R 44100 Hz; 4 byte/frame. Payload 4..8192 ve 4'e bölünebilir. Paket uzunluğu/sıra sınırlarını doğrula. Python `fm_stream.chunks` canlı iterator örneği. WAV dosyasına yazmak zorunlu değil; STT tüketicisine aktar. Header ve token protokolü 1; örneklerin cihaz zamanı/UTC'si bu protokole dahil değil. İlk frame başlangıçta kaçırılan örnekleri, sonraki `first_frame - previous_end` bağlantı içi boşlukları gösterir. Reconnect aynı session ise sıra numarasından boşluk hesabı yapılabilir; yeni session ise yeni süreklilik dönemi. STT'ye gap veya session değişimi bildirilmeli, sahte kesintisizlik üretilmemeli.
 4. 32 blokluk drop-oldest tampon (~1.49 s en çok, okuma boyuna bağlı); okuyucu bağlantısı yokken PCM birikmez. Native AudioRecord kaybı bu sayaçlarla kesin ölçülemez. `captured_frames = handed_to_sink_frames + dropped_frames + no_sink_frames + queued_frames + in_flight_frames`. `handed_to_sink_frames` yalnızca TCP yazımının tamamlanması; Pi uygulamasının aldığına dair ACK değil. Receiver blokları ayrıca sayar. Bağlantı kesilince client tekrar bağlanabilir; uzun süre yazılamazsa socket kapatılır. Native read/write bloklanması Java tarafından mutlak olarak önlenemez; `STALLED`/`ERROR` veya `cleanup_unconfirmed` görülürse kör retry yapma. Aynı process'te yeni capture başlatmadan önce eski thread'lerin çıktığını kontrol ediyoruz; release hatasında process yeniden başlatma gerekebilir. Token her dijital oturumda yenilenir.
 5. Sağlık: `state`, `last_read_age_ms`, `stream_connected`, `error`, `last_client_error`, `cleanup_unconfirmed`, sayaçlar. AudioRecord source 9 ve format doğrulanır. `stop`/`audio_digital_stop` yanıtı başarılıysa `STOPPED` veya `IDLE` beklenir. ADB kesintisinde UI ile güvenli durdurma; Pi yeniden bağlanınca önce durumu sorgular.
 
+
+Handshake, sayaçlar ve buffer için [FMP1 teknik mimarisi](../../docs/architecture.md#fmp1-ses-protokolü). Referans `fm_stream.py` tanılama istemcisi 5–3600 saniye kabul eder ve WAV/JSON üretir; bu süre FMP1 protokolünün kendi limiti değildir.
 
 ## Test ve derleme
 

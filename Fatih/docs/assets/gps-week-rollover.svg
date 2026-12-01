@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="362" viewBox="0 0 960 362" role="img" aria-labelledby="title desc">
+  <title id="title">GPS · 1024 haftalık rollover düzeltmesi</title>
+  <desc id="desc">Sabit proje dönemi penceresi; Android duvar saatinden bağımsız</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#52647a"/></marker></defs>
+  <rect x="1" y="1" width="958" height="360" rx="18" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="28" y="38" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="#18263a">GPS · 1024 haftalık rollover düzeltmesi</text>
+  <text x="28" y="64" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#52647a">Sabit proje dönemi penceresi; Android duvar saatinden bağımsız</text>
+  <rect x="32" y="96" width="896" height="66" rx="10" fill="#e7f0ff" stroke="#3466ab" stroke-width="1.5"/>
+  <text x="480.0" y="124.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18263a">Ham UTC tarih penceresi</text>
+  <text x="480.0" y="144.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#334155">2026-01-01 ≤ UTC &lt; 2045-01-01</text>
+  <rect x="32" y="209" width="278" height="76" rx="10" fill="#e4f5ec" stroke="#23784d" stroke-width="1.5"/>
+  <text x="171.0" y="242.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18263a">Evet</text>
+  <text x="171.0" y="262.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#334155">Düzeltme yok · 0 hafta</text>
+  <rect x="341" y="209" width="278" height="76" rx="10" fill="#f1eafe" stroke="#7953a6" stroke-width="1.5"/>
+  <text x="480.0" y="232.0" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#18263a">Hayır; önceki pencere</text>
+  <text x="480.0" y="252.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#334155">+619315200000 ms</text>
+  <text x="480.0" y="272.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#334155">1024 hafta · tek düzeltme</text>
+  <rect x="650" y="209" width="278" height="76" rx="10" fill="#fce8e7" stroke="#b34b48" stroke-width="1.5"/>
+  <text x="789.0" y="242.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#18263a">Diğer tarih</text>
+  <text x="789.0" y="262.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#334155">Reddedilir · null</text>
+  <path d="M480 162 L480 184 L171 184 L171 209" fill="none" stroke="#52647a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M480 162 L480 184 L480 184 L480 209" fill="none" stroke="#52647a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M480 162 L480 184 L789 184 L789 209" fill="none" stroke="#52647a" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="28" y="344" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#52647a">İkinci rollover uygulanmaz. Bu tarih penceresinin gelecekte bakım görmesi gerekir.</text>
+</svg>

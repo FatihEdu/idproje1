@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" role="img" aria-labelledby="title desc">
+  <title id="title">FMP1 · Bağlantı ve handshake</title>
+  <desc id="desc">Tek tüketici · loopback TCP · her dijital oturum için yeni token</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#a3b3c7"/></marker></defs>
+  <rect x="1" y="1" width="958" height="468" rx="18" fill="#0d1117" stroke="#30363d"/>
+  <text x="28" y="38" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="#e6edf3">FMP1 · Bağlantı ve handshake</text>
+  <text x="28" y="64" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#a3b3c7">Tek tüketici · loopback TCP · her dijital oturum için yeni token</text>
+  <rect x="60" y="90" width="340" height="60" rx="10" fill="#142e24" stroke="#56d364" stroke-width="1.5"/>
+  <text x="230.0" y="125.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">Host / Raspberry Pi</text>
+  <rect x="560" y="90" width="340" height="60" rx="10" fill="#162b45" stroke="#79b8ff" stroke-width="1.5"/>
+  <text x="730.0" y="125.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">Android FM Bridge</text>
+  <path d="M230 150 V410" stroke="#7d8fa6" stroke-dasharray="5 5"/>
+  <path d="M730 150 V410" stroke="#7d8fa6" stroke-dasharray="5 5"/>
+  <path d="M230 184 L730 184" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="480" y="176" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#e6edf3">audio_stream_start + request_id / sequence</text>
+  <path d="M730 224 L230 224" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="480" y="216" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#e6edf3">dumpsys: eşleşen yanıt, RUNNING, port / token</text>
+  <path d="M230 265 L730 265" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="480" y="257" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#e6edf3">adb forward tcp:0 tcp:DEVICE_PORT → TCP connect</text>
+  <path d="M230 305 L730 305" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="480" y="297" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#e6edf3">32 hex token + LF</text>
+  <path d="M730 345 L230 345" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="480" y="337" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#e6edf3">FMP1 SESSION_ID + LF</text>
+  <path d="M730 385 L230 385" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="480" y="377" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#e6edf3">[12 byte header] [PCM] …</text>
+  <text x="28" y="452" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#a3b3c7">Token loglanmaz; TCP yazımı host uygulamasının aldığına dair ACK değildir.</text>
+</svg>

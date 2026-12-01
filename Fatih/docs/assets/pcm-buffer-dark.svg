@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="422" viewBox="0 0 960 422" role="img" aria-labelledby="title desc">
+  <title id="title">PCM tamponu ve kayıp muhasebesi</title>
+  <desc id="desc">AudioRecord FM_RX (9) · capture ve sink ayrı thread’ler</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#a3b3c7"/></marker></defs>
+  <rect x="1" y="1" width="958" height="420" rx="18" fill="#0d1117" stroke="#30363d"/>
+  <text x="28" y="38" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="#e6edf3">PCM tamponu ve kayıp muhasebesi</text>
+  <text x="28" y="64" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#a3b3c7">AudioRecord FM_RX (9) · capture ve sink ayrı thread’ler</text>
+  <rect x="28" y="103" width="228" height="92" rx="10" fill="#162b45" stroke="#79b8ff" stroke-width="1.5"/>
+  <text x="142.0" y="134.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">Capture thread</text>
+  <text x="142.0" y="154.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">44.100 Hz · stereo</text>
+  <text x="142.0" y="174.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">PCM16 / 4 byte frame</text>
+  <rect x="352" y="103" width="256" height="92" rx="10" fill="#2c2145" stroke="#c19bff" stroke-width="1.5"/>
+  <text x="480.0" y="134.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">PcmQueue</text>
+  <text x="480.0" y="154.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">32 blok · drop-oldest</text>
+  <text x="480.0" y="174.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">En çok ~1,49 s PCM</text>
+  <rect x="704" y="103" width="228" height="92" rx="10" fill="#142e24" stroke="#56d364" stroke-width="1.5"/>
+  <text x="818.0" y="134.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">Sink thread</text>
+  <text x="818.0" y="154.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">TCP yazımı</text>
+  <text x="818.0" y="174.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">Host ACK’si değildir</text>
+  <path d="M256 149 L352 149" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M608 149 L704 149" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <rect x="28" y="249" width="228" height="78" rx="10" fill="#382b16" stroke="#e3b341" stroke-width="1.5"/>
+  <text x="142.0" y="283.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">no_sink_frames</text>
+  <text x="142.0" y="303.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">Tüketici yoksa birikmez</text>
+  <rect x="352" y="249" width="256" height="78" rx="10" fill="#3a2025" stroke="#ff7b72" stroke-width="1.5"/>
+  <text x="480.0" y="283.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">dropped_frames</text>
+  <text x="480.0" y="303.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">Taşma / discard / hata</text>
+  <rect x="704" y="249" width="228" height="78" rx="10" fill="#21262d" stroke="#8b9bb0" stroke-width="1.5"/>
+  <text x="818.0" y="283.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">in_flight / handed</text>
+  <text x="818.0" y="303.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">Yazımda / yazılmış</text>
+  <path d="M142 195 L142 249" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M480 195 L480 249" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M818 195 L818 249" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="480" y="360" font-family="ui-monospace, monospace" font-size="17" font-weight="700" text-anchor="middle" fill="#e6edf3">captured = handed + dropped + no_sink + queued + in_flight</text>
+  <text x="28" y="404" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#a3b3c7">Sayaçlar frame cinsindendir; native AudioRecord kaybını kesin ölçmez.</text>
+</svg>

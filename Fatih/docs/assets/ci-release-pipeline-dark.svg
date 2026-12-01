@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="478" viewBox="0 0 960 478" role="img" aria-labelledby="title desc">
+  <title id="title">CI · SHA-256 kontrollü APK yayını</title>
+  <desc id="desc">FM / GPS bağımsız build, ortak değiştirilebilir android-latest release</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#a3b3c7"/></marker></defs>
+  <rect x="1" y="1" width="958" height="476" rx="18" fill="#0d1117" stroke="#30363d"/>
+  <text x="28" y="38" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="#e6edf3">CI · SHA-256 kontrollü APK yayını</text>
+  <text x="28" y="64" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#a3b3c7">FM / GPS bağımsız build, ortak değiştirilebilir android-latest release</text>
+  <rect x="28" y="96" width="260" height="72" rx="10" fill="#21262d" stroke="#8b9bb0" stroke-width="1.5"/>
+  <text x="158.0" y="127.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">Path filtresi</text>
+  <text x="158.0" y="147.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">Markdown hariç / manuel</text>
+  <rect x="350" y="96" width="260" height="72" rx="10" fill="#162b45" stroke="#79b8ff" stroke-width="1.5"/>
+  <text x="480.0" y="127.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">Build + test</text>
+  <text x="480.0" y="147.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">APK ve kaynak ZIP artifact</text>
+  <rect x="672" y="96" width="260" height="72" rx="10" fill="#2c2145" stroke="#c19bff" stroke-width="1.5"/>
+  <text x="802.0" y="127.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">Yayın koşulu</text>
+  <text x="802.0" y="147.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">main push / manual main</text>
+  <path d="M288 132 L350 132" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M610 132 L672 132" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <rect x="672" y="223" width="260" height="72" rx="10" fill="#162b45" stroke="#79b8ff" stroke-width="1.5"/>
+  <text x="802.0" y="254.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">SHA-256 karşılaştır</text>
+  <text x="802.0" y="274.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">Release digest / eski APK</text>
+  <path d="M802 168 L802 223" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="837" y="197" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#c9d1d9">Evet</text>
+  <rect x="350" y="223" width="260" height="72" rx="10" fill="#142e24" stroke="#56d364" stroke-width="1.5"/>
+  <text x="480.0" y="254.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">Release değişmez</text>
+  <text x="480.0" y="274.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">PR / eşit hash</text>
+  <path d="M672 150 L626 150 L626 211 L480 211 L480 223" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="550" y="203" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#c9d1d9">PR</text>
+  <path d="M672 259 L610 259" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="641" y="249" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#c9d1d9">Eşit</text>
+  <rect x="672" y="350" width="260" height="72" rx="10" fill="#382b16" stroke="#e3b341" stroke-width="1.5"/>
+  <text x="802.0" y="381.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">Upload --clobber</text>
+  <text x="802.0" y="401.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">Farklı hash / asset yok</text>
+  <path d="M802 295 L802 350" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="870" y="324" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#c9d1d9">Farklı / yok</text>
+  <rect x="28" y="223" width="260" height="72" rx="10" fill="#3a2025" stroke="#ff7b72" stroke-width="1.5"/>
+  <text x="158.0" y="254.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">API hatası</text>
+  <text x="158.0" y="274.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">Publish başarısız</text>
+  <path d="M672 285 L652 285 L652 333 L158 333 L158 295" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)" stroke-dasharray="6 5"/>
+  <text x="380" y="325" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#a3b3c7">API / indirme hatası</text>
+  <text x="28" y="460" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#a3b3c7">Hash eşitliği byte düzeyindedir; yeniden üretilebilir build veya atomik upload garantisi yoktur.</text>
+</svg>

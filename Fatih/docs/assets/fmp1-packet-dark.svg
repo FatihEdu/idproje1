@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="340" viewBox="0 0 960 340" role="img" aria-labelledby="title desc">
+  <title id="title">FMP1 · Binary blok yapısı</title>
+  <desc id="desc">TCP byte stream · 12 byte başlık + değişken uzunluklu PCM</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#a3b3c7"/></marker></defs>
+  <rect x="1" y="1" width="958" height="338" rx="18" fill="#0d1117" stroke="#30363d"/>
+  <text x="28" y="38" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="#e6edf3">FMP1 · Binary blok yapısı</text>
+  <text x="28" y="64" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#a3b3c7">TCP byte stream · 12 byte başlık + değişken uzunluklu PCM</text>
+  <text x="154.0" y="113" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#e6edf3">Offset 0</text>
+  <rect x="32" y="128" width="244" height="105" rx="10" fill="#162b45" stroke="#79b8ff" stroke-width="1.5"/>
+  <text x="154.0" y="165.5" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">first_frame</text>
+  <text x="154.0" y="185.5" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">int64 · big-endian</text>
+  <text x="154.0" y="205.5" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">8 byte</text>
+  <text x="388.5" y="113" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#e6edf3">Offset 8</text>
+  <rect x="276" y="128" width="225" height="105" rx="10" fill="#2c2145" stroke="#c19bff" stroke-width="1.5"/>
+  <text x="388.5" y="165.5" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">payload_bytes</text>
+  <text x="388.5" y="185.5" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">uint32 · big-endian</text>
+  <text x="388.5" y="205.5" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">4 byte</text>
+  <text x="714.5" y="113" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#e6edf3">Offset 12</text>
+  <rect x="501" y="128" width="427" height="105" rx="10" fill="#142e24" stroke="#56d364" stroke-width="1.5"/>
+  <text x="714.5" y="165.5" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">PCM payload</text>
+  <text x="714.5" y="185.5" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">int16 · little-endian · L/R</text>
+  <text x="714.5" y="205.5" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">4–8192 byte; 4’ün katı</text>
+  <path d="M32 244 V254 H501 V244 M501 244 V254 H928 V244" fill="none" stroke="#8b9bb0" stroke-width="1.5"/>
+  <text x="266" y="279" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#e6edf3">12 byte header · struct !qI</text>
+  <text x="715" y="279" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#e6edf3">1 frame = 4 byte · 44.100 Hz</text>
+  <text x="28" y="322" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#a3b3c7">Şema alan genişlikleri ölçekli değildir. PCM payload, UTC timestamp içermez.</text>
+</svg>

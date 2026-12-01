@@ -35,20 +35,11 @@ Güncel başarılı derlemeler tek bir [Android release'inde](https://github.com
 
 ## Sistem mimarisi
 
-```mermaid
-flowchart LR
-    RF[FM yayını] --> T[Samsung FM tuner]
-    ANT[Kablolu kulaklık / anten] --- T
-    GNSS[GNSS uyduları] --> G[GPS Time Bridge]
-    T --> F[FM Bridge]
-    F <-->|ADB komutları ve JSON| P[Pi donanım yöneticisi]
-    G <-->|ADB komutları ve JSON| P
-    F -->|USB / ADB forward / FMP1 PCM| P
-    P -->|WAV ve metadata| A[Ses ön işleme]
-    A --> S[STT]
-    S --> L[LLM / yapılandırılmış meteoroloji verisi]
-    L --> D[Dashboard]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/system-architecture-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/system-architecture.svg">
+  <img alt="FM ve GPS köprülerinden Raspberry Pi ve hedeflenen işleme katmanlarına veri akışı" src="docs/assets/system-architecture.svg">
+</picture>
 
 Android katmanı donanımı kontrol eder ve gözlemleri aktarır. Pi tarafı frekans politikasını, kayıt zamanlamasını, verilerin kalıcı kaydını, olay ACK'lerini ve sonraki işleme aşamalarını yönetir. Şemadaki ön işleme/STT/LLM/dashboard, hedeflenen sistem akışıdır; bu klasörde tamamlanmış bileşenler olarak sunulmaz.
 
@@ -83,6 +74,12 @@ RDS'nin etkin olması, içerik alındığı anlamına gelmez. PS/RT alanları nu
 Ayrıntılar: [FM kaynak belgesi](android/fm/README.md), [teknik mimari](docs/architecture.md#fm-donanım-katmanı), [ADB rehberi](docs/adb-guide.md).
 
 ## GPS köprü uygulaması
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/gps-time-policy-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/gps-time-policy.svg">
+  <img alt="GPS ve NMEA anchor seçimi ve UTC tahmini" src="docs/assets/gps-time-policy.svg">
+</picture>
 
 Paket: `com.fmweather.grandneo.gpstime.v10` · Servis: `.GpsTimeService` · ADB çıktı işareti: `FMGPS_JSON:`.
 
@@ -146,6 +143,12 @@ adb -s "$SERIAL" shell dumpsys activity service com.fmweather.grandneo.bridge07/
 Tam komut listesi, alan anlamları, gerçek JSON örnekleri ve hata kurtarma adımları [ADB rehberinde](docs/adb-guide.md) bulunur.
 
 ## USB üzerinden ses aktarımı
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/fmp1-packet-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/fmp1-packet.svg">
+  <img alt="FMP1 blok başlığı: first_frame, payload_bytes ve PCM payload" src="docs/assets/fmp1-packet.svg">
+</picture>
 
 FMP1, telefonun loopback TCP soketinden ADB port forwarding ile Pi'ye ulaşan ikili ses protokolüdür. Kontrol mesajları PCM kanalından ayrı olarak ADB üzerinden geçer. Tek stream istemcisi vardır; yerel WAV kaydı ve stream eşzamanlı kullanılamaz.
 
@@ -215,7 +218,7 @@ Workflow giriş noktaları repo kökündeki [`.github/workflows/`](../.github/wo
 | Araç zinciri | SHA-256 kilitli Platform 17, Build-Tools 35, ECJ | Gradle 8.9, AGP 8.7.3 |
 | CI | [fatih-fm.yml](../.github/workflows/fatih-fm.yml) | [fatih-gps.yml](../.github/workflows/fatih-gps.yml) |
 
-Her workflow yalnız ilgili bileşen yolu veya kendi YAML dosyası değiştiğinde `main` push / `main` hedefli PR için çalışır; manuel çalıştırma da desteklenir. Testlerden sonra APK ve o commit'e ait kaynak ZIP Actions artifact olarak saklanır. Başarılı `main` push veya manuel build'de ayrı `publish` job'u APK'nın SHA-256 değerini ortak release'deki dosya ile karşılaştırır. Aynıysa yükleme yapmaz. PR'larda release yayını yoktur. `Fatih/README.md` ve `Fatih/docs/` güncellemeleri mevcut filtrelerle tek başına Android build'i başlatmaz.
+Her workflow yalnız ilgili bileşenin Markdown dışı dosyası veya kendi YAML dosyası değiştiğinde `main` push / `main` hedefli PR için çalışır; manuel çalıştırma da desteklenir. Testlerden sonra APK ve o commit'e ait kaynak ZIP Actions artifact olarak saklanır. Başarılı `main` push veya manuel build'de ayrı `publish` job'u APK'nın SHA-256 değerini ortak release'deki dosya ile karşılaştırır. Aynıysa yükleme yapmaz. PR'larda release yayını yoktur. `Fatih/README.md`, `Fatih/docs/` (SVG şemaları dahil) ve iki Android dizinindeki `.md` güncellemeleri mevcut path filtreleriyle tek başına Android build'i başlatmaz.
 
 > [!NOTE]
 > SHA-256 denetimi dosya tekrar yüklemesini engeller, derlemeyi engellemez. Kalıcı imzalama anahtarı ve birebir tekrarlanabilir build henüz yapılandırılmadığından aynı kaynak yeni APK hash'i üretebilir. Release değiştirilebilir niteliktedir; tag güncel APK'ların tam kaynak commit'ini tek başına temsil etmeyebilir. Ayrıntılar [derleme ve yayınlama rehberinde](docs/build-and-release.md).
@@ -242,10 +245,11 @@ Fiziksel kanıt örnekleri [ADB rehberinde](docs/adb-guide.md#10-fiziksel-kabul-
 | Belge | İçerik |
 | --- | --- |
 | [Teknik mimari](docs/architecture.md) | Java bileşenleri, Binder, RDS, FMP1, GPS zaman politikası ve Pi sınırları |
+| [Görsel teknik referans](docs/architecture.md#görsel-teknik-referans) | 11 SVG şemasının konu bazlı dizini |
 | [ADB kullanım ve entegrasyon rehberi](docs/adb-guide.md) | Kurulum, komut sözleşmesi, ACK, veri alanları, kurtarma ve cihaz testleri |
 | [Pi hızlı başlangıç](docs/pi-quickstart.md) | Bash komutları ve günlük tanılama |
 | [Derleme ve yayınlama](docs/build-and-release.md) | Yerel CI karşılığı, test matrisi, APK doğrulama ve release sınırlamaları |
 | [FM ayrıntıları](android/fm/README.md) | RDS, AF, WAV ve FMP1 sözleşmesi |
 | [GPS ayrıntıları](android/gps/README.md) | Konum, NMEA, saat politikası ve kabul testi |
 
-Kaynak temeli: FM `63c33c16ba02bb9aef4f389a12679added242be7`, GPS `e688ac5b8b578489acdef048302247369818e0d2` (önceki geliştirme paketlerinin referansları). Güncel monorepo kaynağı ve CI çalıştırma kayıtları esas alınmalıdır. Bu dokümantasyon güncellemesi uygulama kodlarını veya workflow'ları değiştirmez.
+Kaynak temeli: FM `63c33c16ba02bb9aef4f389a12679added242be7`, GPS `e688ac5b8b578489acdef048302247369818e0d2` (önceki geliştirme paketlerinin referansları). Güncel monorepo kaynağı ve CI çalıştırma kayıtları esas alınmalıdır. Teknik şemalar yerel SVG kaynak dosyalarıdır; güncellemelerde ilgili kaynak kodu ve şemalar birlikte kontrol edilmelidir.

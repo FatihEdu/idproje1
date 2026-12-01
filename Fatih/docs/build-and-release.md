@@ -8,12 +8,12 @@
 
 | Olay | Build/test | Release yayını |
 | --- | --- | --- |
-| main push: ilgili Android dizini veya kendi YAML değişir | Evet | Başarılıysa |
+| main push: ilgili Android dizininde Markdown dışı değişiklik veya kendi YAML değişir | Evet | Başarılıysa |
 | main hedefli PR: aynı path filtresi | Evet | Hayır |
 | workflow_dispatch | Evet | Yalnız main ve başarı |
-| Fatih/README.md, Fatih/docs/ veya diğer ekip dizinleri değişir | Tek başına hayır | Hayır |
+| Fatih/README.md, Fatih/docs/, yalnız bileşen Markdown dosyaları veya diğer ekip dizinleri değişir | Tek başına hayır | Hayır |
 
-Bileşen README'si Android dizininde olduğundan onu değiştirmek de mevcut filtreyle build tetikler. Release oluşturmak veya güncellemek başlı başına bu workflow'ların trigger'ı değildir. Normal build job'ları `contents: read`, ayrı publish job'ları `contents: write` kullanır.
+Her iki workflow da `push` ve `pull_request` için `!Fatih/android/<bileşen>/**/*.md` negatif path filtresi içerir. Yalnız Markdown değişiklikleri ile `Fatih/docs/assets/` altındaki SVG değişiklikleri build tetiklemez; aynı commit içinde ilgili Java/Python/test/Gradle veya YAML değişikliği varsa build çalışır. Manuel tetikleme bu path filtresinden bağımsızdır. GitHub path filtrelerinin diff sınırları ve istisnaları geçerlidir. Release oluşturmak veya güncellemek başlı başına bu workflow'ların trigger'ı değildir. Normal build job'ları `contents: read`, ayrı publish job'ları `contents: write` kullanır.
 
 ## FM derlemesi
 
@@ -66,16 +66,11 @@ CI sonucu gerçek donanımın FM/GPS işlevselliğini veya sürekli RF/USB alım
 
 [android-latest](https://github.com/FatihEdu/idproje1/releases/tag/android-latest) tek, değiştirilebilir bir pre-release'dir; projenin toplu resmî sürümü değildir. Her build için yeni release oluşturulmaz. FM/GPS APK'ları aynı release'de ayrı isimlerle tutulur.
 
-```mermaid
-flowchart TD
-    B[Build ve test] --> A[APK ve kaynak ZIP artifact]
-    A --> P{main push veya manuel main build?}
-    P -->|Hayır| X[Release değişmez]
-    P -->|Evet| H[APK SHA-256 hesapla ve release asset digest oku]
-    H --> D{Hash aynı mı?}
-    D -->|Evet| X
-    D -->|Hayır veya asset yok| U[İlgili APK yükle veya değiştir]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/ci-release-pipeline-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/ci-release-pipeline.svg">
+  <img alt="Build, test, main yayın koşulu ve SHA-256 karşılaştırması" src="assets/ci-release-pipeline.svg">
+</picture>
 
 Publish job'u kendi build artifact'ını indirir, sabit release adına kopyalar ve dosyanın boş olmadığını denetler. `gh api` ile release bilgisi okunur; digest yoksa eski asset indirilerek hash hesaplanır. API hatası yok asset olarak kabul edilmez. Aynı hash'te `exit 0` ile yayın atlanır; farklı/eksik dosyada `gh release upload --clobber` kullanılır. Her bileşenin kendi concurrency grubu vardır; ikisi ayrı asset'leri değiştirir. Release önceden oluşturulmuş olmalıdır.
 

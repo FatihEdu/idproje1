@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img" aria-labelledby="title desc">
+  <title id="title">RDS · Olay günlüğü ve ACK</title>
+  <desc id="desc">Canlı RDS gözlemi ile kalıcı olay teslimi ayrı tutulur</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#a3b3c7"/></marker></defs>
+  <rect x="1" y="1" width="958" height="398" rx="18" fill="#0d1117" stroke="#30363d"/>
+  <text x="28" y="38" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="#e6edf3">RDS · Olay günlüğü ve ACK</text>
+  <text x="28" y="64" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#a3b3c7">Canlı RDS gözlemi ile kalıcı olay teslimi ayrı tutulur</text>
+  <rect x="28" y="100" width="260" height="80" rx="10" fill="#162b45" stroke="#79b8ff" stroke-width="1.5"/>
+  <text x="158.0" y="135.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">Binder callback</text>
+  <text x="158.0" y="155.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">Worker kuyruğu ≤ 256</text>
+  <rect x="350" y="100" width="260" height="80" rx="10" fill="#2c2145" stroke="#c19bff" stroke-width="1.5"/>
+  <text x="480.0" y="135.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">SQLite journal</text>
+  <text x="480.0" y="155.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">≤ 10.000 bekleyen olay</text>
+  <rect x="672" y="100" width="260" height="80" rx="10" fill="#162b45" stroke="#79b8ff" stroke-width="1.5"/>
+  <text x="802.0" y="135.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">dumpsys / JSON</text>
+  <text x="802.0" y="155.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">Sayfada ≤ 128 olay</text>
+  <path d="M288 140 L350 140" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M610 140 L672 140" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <rect x="672" y="231" width="260" height="80" rx="10" fill="#142e24" stroke="#56d364" stroke-width="1.5"/>
+  <text x="802.0" y="266.0" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#e6edf3">Pi: kalıcı transaction</text>
+  <text x="802.0" y="286.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">event_id ile dedup</text>
+  <rect x="350" y="231" width="260" height="80" rx="10" fill="#142e24" stroke="#56d364" stroke-width="1.5"/>
+  <text x="480.0" y="266.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">ACK (en yüksek seq)</text>
+  <text x="480.0" y="286.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">Yalnız kayıt başarılıysa</text>
+  <rect x="28" y="231" width="260" height="80" rx="10" fill="#382b16" stroke="#e3b341" stroke-width="1.5"/>
+  <text x="158.0" y="266.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#e6edf3">Journal temizliği</text>
+  <text x="158.0" y="286.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#c9d1d9">seq dahil eski kayıtlar</text>
+  <path d="M802 180 L802 231" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M672 271 L610 271" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M350 271 L288 271" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M158 231 L158 205 L480 205 L480 180" fill="none" stroke="#a3b3c7" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)" stroke-dasharray="6 5"/>
+  <text x="28" y="382" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#a3b3c7">Journal dolarsa yeni olay düşer; onaylanmamış eski kayıt otomatik silinmez.</text>
+</svg>

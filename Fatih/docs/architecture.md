@@ -51,6 +51,12 @@ Kaynak: [`bridge07/`](../android/fm/android/fm-bridge/app/src/main/java/com/fmwe
 
 ### Cihaz bağımlılığı ve Binder
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/samsung-binder-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/samsung-binder.svg">
+  <img alt="Samsung FM Binder erişimi ve callback yolu" src="assets/samsung-binder.svg">
+</picture>
+
 `FmService.supported()` modelin tam olarak `GT-I9060` ve SDK'nın 17 olmasını denetler. API seviyesi tek başına yeterli değildir. Cihazın özel `FMPlayer` servisi reflection ile `android.os.ServiceManager.getService` üzerinden bulunur. Interface descriptor `com.samsung.media.fmradio.internal.IFMPlayer` ile karşılaştırılır; callback descriptor `com.samsung.media.fmradio.internal.IFMEventListener` kullanılır. Bu sözleşme kararlı bir genel Android API'si değildir.
 
 | İşlem | IFMPlayer transaction kodu | Beklenen kontrol |
@@ -68,6 +74,12 @@ Kaynak: [`bridge07/`](../android/fm/android/fm-bridge/app/src/main/java/com/fmwe
 
 ### RDS ve AF durum modeli
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fm-state-machine-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/fm-state-machine.svg">
+  <img alt="RDS canlı durumunun öncelikli koşullarla sınıflandırılması" src="assets/fm-state-machine.svg">
+</picture>
+
 RDS istenen tercih, gerçek donanım bayrağı, listener ve callback kabul durumu birbirinden ayrılır. FM kapalıyken tercih saklanır. Start/restore, tune ve rds_on sırasında gerektiğinde OFF→ON çevrimi, listener ve readback yapılır. Başarısız işlemler veri kabul kapısını kapatır. Gecikmiş lifecycle callback'leri kabul kapısını değiştirmez.
 
 | `fm.rds_reception_state` | Yorum |
@@ -83,6 +95,12 @@ STALE eşiği bir heuristiktir; RDS'yi sürekli almayı veya tüm grupların dek
 
 ### Kalıcı olay günlüğü
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/rds-event-lifecycle-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/rds-event-lifecycle.svg">
+  <img alt="RDS olay kuyruğu, Pi kalıcı kaydı ve ACK sırası" src="assets/rds-event-lifecycle.svg">
+</picture>
+
 `events.db` SQLite veritabanında `events(seq INTEGER PRIMARY KEY AUTOINCREMENT, payload TEXT)` ve overflow sayacı tutulur. Transaction ve `PRAGMA synchronous=FULL` kullanılır. En fazla 10.000 onaylanmamış olay, sayfa başına 128 kayıt; dolunca eski onaylanmamış kayıtlar silinmez, yeni olay düşürülür ve overflow artar. Worker öncesi callback bekleme sayısı da 256 ile sınırlıdır (`callback_queue_drops`).
 
 Olay zarfında `event_id` (UUID), `seq`, `kind`, `session_id`, `wall_time_ms`, `monotonic_ms`, `time_source=UNVERIFIED`, `payload` vardır. Host önce sayfanın tamamını kalıcı transaction ile kaydeder ve `event_id` ile tekrarları ayıklar. Sonra en yüksek kaydedilmiş `seq` değerini ACK eder; bu işlem o seq dahil tüm eski kayıtları siler. Kısmi/başarısız DB işlemi ACK edilmez. Telefon wall time bağımsız UTC kaynağı değildir. Güç kesintisi veya depolama arızasında kesin kayıpsızlık iddiası yoktur.
@@ -91,10 +109,22 @@ Olay zarfında `event_id` (UUID), `seq`, `kind`, `session_id`, `wall_time_ms`, `
 
 ### Taşıma
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fmp1-handshake-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/fmp1-handshake.svg">
+  <img alt="FMP1 komut, ADB forward ve TCP handshake sırası" src="assets/fmp1-handshake.svg">
+</picture>
+
 1. FM açıkken `audio_stream_start` komutunu gönder ve eşleşen ACK'yi doğrula. `digital_audio` RUNNING/stream, session, format, port ve token kontrolü yap.
 2. `adb -s SERIAL forward tcp:0 tcp:DEVICE_PORT` ile dinamik host portu al. Cihaz sunucusu `127.0.0.1` üzerinde dinler.
 3. Host `127.0.0.1:HOST_PORT` adresine bağlanır, 32 küçük hex karakterlik token ve LF gönderir. Sunucu `FMP1 SESSION_ID\n` ile cevap verir. Bir seferde tek ağ tüketicisi kullanılır.
 4. Her blok 12 byte başlık ve PCM payload içerir. TCP parçalanabileceği için exact-read gerekir. Token veya portu herkese açık log/dashboard'a aktarma.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fmp1-packet-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/fmp1-packet.svg">
+  <img alt="FMP1 12 byte binary başlığı ve PCM payload" src="assets/fmp1-packet.svg">
+</picture>
 
 | Offset | Boyut | Kodlama | Alan |
 | --- | --- | --- | --- |
@@ -112,6 +142,12 @@ next_gap = next_first_frame - expected_next
 İlk blok sıfırdan başlamayabilir; bağlantı öncesi kayıp ayrı değerlendirilir. Negatif fark sıra hatası, pozitif fark alıcı açısından eksik frame'dir. Session değişince sayaç sürekliliği varsayılmaz. FMP1 v1 örnek başına UTC timestamp taşımaz. Segment metadata zamanı ayrı kaynaktan ve belirsizliğiyle ilişkilendirilmelidir.
 
 ### Ses yakalama, tampon ve sağlık
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/pcm-buffer-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/pcm-buffer.svg">
+  <img alt="PCM üretimi, drop-oldest tampon ve frame sayaçları" src="assets/pcm-buffer.svg">
+</picture>
 
 `DigitalAudio`, kaynak 9 (FM_RX) ile `AudioRecord` açar. Capture thread PCM üretir; stream modunda ayrı sink thread TCP'ye yazar. `PcmQueue` dolduğunda en eski blok düşürülür. Bağlı tüketici yokken ses birikmez. Tek başına TCP yazımının tamamlanması alıcı ACK'si değildir.
 
@@ -146,12 +182,24 @@ Kaynak: [`gpstime/v10/`](../android/gps/app/src/main/java/com/fmweather/grandneo
 
 ### Zaman algoritması
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/gps-time-policy-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/gps-time-policy.svg">
+  <img alt="GPS ve NMEA zaman anchor seçim önceliği" src="assets/gps-time-policy.svg">
+</picture>
+
 Zaman anchor'ı düzeltilmemiş UTC, düzeltilmiş UTC, monotonik gözlem zamanı ve origin taşır. `estimated_utc = anchor.utc + (now_elapsed - anchor.mono)`. Duvar saati/RTC kullanılmaz. Monotonik zaman ölçümü tek başına mutlak UTC doğruluğunu sağlamaz.
 
 - RMC A veya V ve ZDA: checksum, takvim ve iki ilerleyen gözlem; UTC ve monotonic aralıkları en çok 10 s, aralarındaki fark en çok 2 s. Tekrarlar anchor yaşını yenilemez; leap second kabul edilmez.
 - Tarih `2026-01-01 <= UTC < 2045-01-01` olmalıdır. Yalnız bu pencerenin 1024 hafta öncesine düşen gözlem bir kez düzeltilir (`619315200000` ms). Bu proje dönemi varsayımıdır; gelecekte güncellenmesi gerekir.
 - Önce taze GPS fix anchor'ı (60 s), sonra taze NMEA (10 s), sonra en yeni geçerli holdover (1 saat) seçilir. Restore edilen anchor yeni canlı gözlem sayılmaz. Tahmin pencere dışına çıkarsa kullanılamaz.
 - Anchor'lar private SharedPreferences'a en sık dakikada bir yazılır. Kernel boot UUID eşleşirse restore edilir; farklı veya okunamayan boot kimliğinde eski anchor kullanılmaz. v09 uygulama paketinden özel veriler otomatik taşınmaz.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/gps-week-rollover-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/gps-week-rollover.svg">
+  <img alt="GpsEpoch tarih penceresi ve 1024 haftalık tek rollover düzeltmesi" src="assets/gps-week-rollover.svg">
+</picture>
 
 | Alan | Tüketici yorumu |
 | --- | --- |
@@ -177,3 +225,21 @@ Zaman anchor'ı düzeltilmemiş UTC, düzeltilmiş UTC, monotonik gözlem zaman�
 | Debug ekranı / snapshot | Dashboard için güvenli, token içermeyen veri sözleşmesi |
 
 Android'de STT, LLM, otomatik meteoroloji bülteni tanıma ve verici LUT yoktur. [Pi servisi](../../Nurettin/) ayrı bileşendir. Entegrasyon sırasında iki farklı capture implementasyonunu eşzamanlı kullanmayın. ADB bağlantısı kaybında segmenti kapatıp durumu DEGRADED olarak bildir, stabil bağlantı ve yeni snapshot elde etmeden start/stop komutlarını tekrarlama. Gerçek güç, USB, RF geçişi, GPS fix ve uzun kayıt senaryoları fiziksel kabul kapsamındadır.
+
+## Görsel teknik referans
+
+Şemalar GitHub Markdown içinde yerel SVG olarak görüntülenir. Dosyalar [assets/](assets/) dizinindedir; harici font, betik veya görsel hizmeti kullanmaz. Her şema ilgili bölümdeki metinsel sözleşmenin görsel özetidir; uyuşmazlıkta uygulama kaynak kodu esas alınır.
+
+| Şema | İlgili açıklama |
+| --- | --- |
+| [Sistem mimarisi](assets/system-architecture.svg) | [Teknik açıklama](../README.md#sistem-mimarisi) |
+| [Samsung Binder](assets/samsung-binder.svg) | [Teknik açıklama](#cihaz-bağımlılığı-ve-binder) |
+| [RDS canlı durum modeli](assets/fm-state-machine.svg) | [Teknik açıklama](#rds-ve-af-durum-modeli) |
+| [RDS olay yaşam döngüsü](assets/rds-event-lifecycle.svg) | [Teknik açıklama](#kalıcı-olay-günlüğü) |
+| [FMP1 binary paket](assets/fmp1-packet.svg) | [Teknik açıklama](#fmp1-ses-protokolü) |
+| [FMP1 handshake](assets/fmp1-handshake.svg) | [Teknik açıklama](#taşıma) |
+| [PCM tamponu](assets/pcm-buffer.svg) | [Teknik açıklama](#ses-yakalama-tampon-ve-sağlık) |
+| [GPS UTC tahmini](assets/gps-time-policy.svg) | [Teknik açıklama](#zaman-algoritması) |
+| [GPS rollover](assets/gps-week-rollover.svg) | [Teknik açıklama](#zaman-algoritması) |
+| [ADB komut/yanıt](assets/adb-command-lifecycle.svg) | [Teknik açıklama](adb-guide.md#3-komut-zarfı-ve-yanıt-doğrulama) |
+| [CI ve release](assets/ci-release-pipeline.svg) | [Teknik açıklama](build-and-release.md#kalıcı-release) |
