@@ -57,7 +57,7 @@ class Adb:
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--adb',default='adb');p.add_argument('--serial',required=True);p.add_argument('--seconds',type=int,default=60);p.add_argument('--out',default='FM_r8_capture.wav');a=p.parse_args()
-    if not 5<=a.seconds<=600:p.error('seconds must be 5..600')
+    if not 5<=a.seconds<=3600:p.error('seconds must be 5..3600')
     adb=Adb(a.adb,a.serial);port=None;started=False;may_have_started=False;ok=False;report={'result':'INCOMPLETE','frames':0,'gap_frames':0,'first_frame':None,'last_frame_exclusive':None,'stop_confirmed':False}
     try:
         s=adb.status()
