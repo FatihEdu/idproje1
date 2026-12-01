@@ -1,0 +1,37 @@
+{
+  "0.7.2": {
+    "version_code": 9,
+    "badge": "r2",
+    "launcher_sha256": "606058d6b382ef81fdd097d4674cec09343ddded9f910df1110b8fbd7218d01e"
+  },
+  "0.7.3": {
+    "version_code": 10,
+    "badge": "r3",
+    "launcher_sha256": "55877bb0698de1ab5017cccb2547d90373cae0e4b1e25e381918c0ed1d70fae3"
+  },
+  "0.7.4": {
+    "version_code": 11,
+    "badge": "r4",
+    "launcher_sha256": "140be24effbd82c3b243d3a1813bdede2c292e6e8c0abdeab9bb51df3bc36a41"
+  },
+  "0.7.5": {
+    "version_code": 12,
+    "badge": "r5",
+    "launcher_sha256": "10dae77e46685e5074d743dcc4c0c48e1008633cf1917ddfc7de849ba812b325"
+  },
+  "0.7.6": {
+    "version_code": 13,
+    "badge": "r6",
+    "launcher_sha256": "7a215371c3418bbca74ddb7a8348b3b46067e7785ea40847ac8fee9d6d3fc5a4"
+  },
+  "0.7.7": {
+    "version_code": 14,
+    "badge": "r7",
+    "launcher_sha256": "566d330234fe46dc01ee37bf4bd4391d14c30517629cf4de85a0faf7be6b169f"
+  },
+  "0.7.8": {
+    "version_code": 15,
+    "badge": "r8",
+    "launcher_sha256": "8282555fcd2c24056cf53ed114b2ac00fb98d72d9c1fe7e40022eb312d3199ed"
+  }
+}

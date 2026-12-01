@@ -1,0 +1,21 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.fmweather.grandneo.gpstime.v10'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.fmweather.grandneo.gpstime.v10'
+        minSdk 17
+        targetSdk 17
+        versionCode 11
+        versionName '0.10.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_7
+        targetCompatibility JavaVersion.VERSION_1_7
+    }
+}

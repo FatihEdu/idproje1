@@ -1,0 +1,6 @@
+{
+  "java": "17 runtime; API17 compile uses Eclipse ECJ, no system JDK compiler required",
+  "platform": {"url":"https://dl.google.com/android/repository/android-17_r03.zip","sha256":"b66e73fb2639f8c916fde4369aa29012a5c531e156dbb205fe3788fe998fbbe8","archive_root":"android-4.2.2","license":"Android SDK License"},
+  "build_tools": {"url":"https://dl.google.com/android/repository/build-tools_r35_linux.zip","sha256":"bd3a4966912eb8b30ed0d00b0cda6b6543b949d5ffe00bea54c04c81e1561d88","archive_root":"android-15","license":"Android SDK License"},
+  "ecj": {"url":"https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.33.0/ecj-3.33.0.jar","sha256":"f7686c4960cf70c2ebc5c500a73a8cfc04541b730c18f1c5c21329889b137f45","license":"EPL-2.0"}
+}

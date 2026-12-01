@@ -1,0 +1,18 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.fmweather.grandneo.bridge07" android:versionCode="15" android:versionName="0.7.8">
+    <uses-sdk android:minSdkVersion="17" android:targetSdkVersion="17" />
+    <uses-permission android:name="android.permission.ACCESS_FM_RECEIVER" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <application android:label="FM Weather 0.7r8" android:allowBackup="false" android:debuggable="false" android:icon="@drawable/ic_launcher" android:theme="@android:style/Theme.Holo.NoActionBar">
+        <service android:name=".FmService" android:exported="true" android:permission="android.permission.DUMP" />
+        <activity android:name=".DebugActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

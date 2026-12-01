@@ -1,0 +1,29 @@
+# GPS Time Bridge
+
+**0.10.0 (v10) · Android 4.2.2 / API 17**
+
+Rootsuz GPS zaman tahmini ve konum köprüsü. [ADB rehberi](../../docs/adb-guide.md).
+
+## Konum
+
+`FMGPS_JSON` içindeki `position` nesnesi mevcut GPS_PROVIDER callback'inden üretilir; ek konum isteği, NMEA koordinat fallback'i veya internet yoktur. Sonlu ve geçerli koordinatlar, pozitif accuracy ve ilerleyen monotonic fix zamanı gerekir. Konum zaman doğrulamasından önce değerlendirilir. Maksimum yaş 120000 ms; geçersiz yeni gözlem önceki geçerli konumu silmez. Servis durduğunda veya provider kapandığında konum kullanılmaz. Koordinatlar kalıcı olarak saklanmaz. API17 mock-location tespiti ve bağımsız konum doğrulaması sağlamaz. Accuracy bir tahmindir. 0,0 geçerli olabilir; fix yoksa null döner.
+
+Pi, session, running, provider, position.valid, yaş ve accuracy alanlarını kontrol etmeli; geçersiz konumda mevcut frekansı korumalıdır. `VALID` bağımsız doğrulama anlamına gelmez.
+
+## Saat politikası
+
+- RMC/ZDA için checksum ve takvim doğrulaması gerekir; leap second reddedilir. RMC A/V kabul edilir. İki ilerleyen gözlem (en fazla 10 s aralık, en fazla 2 s fark) gerekir; tekrarlar yaşı sıfırlamaz.
+- 1024 haftalık rollover yalnız sabit 2026-01-01 dahil / 2045-01-01 hariç pencereye göre düzeltilir. Pencere dışında tarih reddedilir; ikinci rollover otomatik uygulanmaz.
+- GPS fix en fazla 60 s, NMEA en fazla 10 s, aynı boot içindeki holdover en fazla 1 saat. Boot UUID değişirse anchor geri yüklenmez. Kalıcılık dakikada en fazla bir yazımdır; Android duvar saati tahminde kullanılmaz.
+- `time_is_authoritative_utc=false`; `time_accuracy_bound_ms` ve `time_last_verified_sync_age_ms` null. Monotonic osilatör kayabilir, yeni anchor ile saat sıçrayabilir.
+- `time_quality`: GNSS_FIX_TIME, NMEA_TIME_UNVERIFIED, HOLDOVER, UNAVAILABLE. `time_source`: GPS_MONOTONIC, NMEA_MONOTONIC, UNAVAILABLE. `time_anchor_origin`: GPS_FIX, RMC_A, RMC_V, ZDA. `time_estimated_utc` ve `time_estimate_usable` birlikte değerlendirilir.
+
+## ADB
+
+Servis: `com.fmweather.grandneo.gpstime.v10/.GpsTimeService`. Komutlar: start, stop, status, configure; request_id, sequence ve interval_ms sözleşmesi için [ADB rehberi](../../docs/adb-guide.md). Python istemcisi `gps_time_client.py`.
+
+## Kabul ve test
+
+GPS ayarını elle açın. FM 7r8 ve GPS v10 dışında proje paketi olmamalı; servisler durmuş olmalı. `python gps_acceptance.py --seconds 120` yalnız GPS servisini başlatır/durdurur, ayar değiştirmez. Host ile saat uyumu bağımsız UTC doğrulaması değildir. Konum doğruluğu için gerçek açık hava fix testi gerekir. Boot autostart ve uzun süreli kararlılık henüz doğrulanmadı.
+
+`python3 -m unittest discover -s tests -v` ile Python testleri; Java ve APK derlemesi Actions üzerinden.
