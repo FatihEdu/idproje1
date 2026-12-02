@@ -10,6 +10,9 @@ Python 3.9+, ADB, FFmpeg (libopus destekli) ve FFprobe gerekir. FM Bridge APK te
 2. Bu dizinde `fm_capture.local.txt` adlı yerel dosyaya yalnız hedef ADB seri numarasını yazın. Bu dosya kişisel olup Git'e eklenmemelidir.
 3. `python fm_continuous_capture.py` ile başlatın. `Ctrl+C` ile durdurup kapanış raporunun bitmesini bekleyin.
 
+> [!WARNING]
+> `Ctrl+C` ve `stop confirmed: True`, aracın sahip olduğu FMP1 dijital ses oturumunun kapanışını ifade eder. FM tuner ve FM Bridge wake lock'u açık kalabilir; USB bağlantısını kesmek de tam kapanış garantisi değildir. FM artık kullanılmayacaksa, başka istemcinin çalışmadığından emin olduktan sonra [FM köprüsünün genel `stop` komutunu](../../android/fm/README.md#güç-tüketimi-ve-servis-yaşam-döngüsü) ayrıca gönderip taze durumla doğrulayın. GPS Bridge ayrı bir servistir ve bu araç onu durdurmaz.
+
 Varsayılan çıktı, çalışma dizininden bağımsız olarak script yanındaki `captures/` dizinidir. Yerel dosyaları ve çıktıları commit etmeyin. Repo kökündeki `.git/info/exclude` dosyasına şu yerel kuralları ekleyebilirsiniz (bu dosya Git geçmişine girmez):
 
 ```gitignore

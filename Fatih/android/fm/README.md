@@ -17,6 +17,18 @@ Binder, Android süreçleri arasındaki iletişim mekanizmasıdır. Samsung'un F
   <img alt="Samsung FM özel Binder erişimi" src="../../docs/assets/samsung-binder.svg">
 </picture>
 
+## Güç tüketimi ve servis yaşam döngüsü
+
+> [!WARNING]
+> FM Bridge radyo çalışma tercihi (`desired_running`) açıkken 90 saniyelik `PARTIAL_WAKE_LOCK` kilidini 30 saniyede bir yeniler. Bu, işlemcinin derin uykuya geçmesini engelleyebilir; FM alıcısı, AudioRecord ve dijital aktarım da enerji tüketebilir. FM için kontrollü pil ömrü ölçümü yapılmamıştır. Proje sürekli USB beslemesi varsayar.
+
+FM Bridge 7r8, GPS Bridge v10'dan farklı olarak `BOOT_COMPLETED` receiver'ı içermez. Telefonun normal açılışında kendi boot receiver'ıyla başlatılmaz. Ancak servis `START_STICKY` döndürür; Android servisi yeniden oluşturduğunda veya UI/ADB üzerinden servis yeniden başlatıldığında kalıcı `desired_running` tercihi geri yüklenebilir. USB/ADB bağlantısının kopması tek başına FM donanımını durdurmaz.
+
+- `audio_stream_stop` yalnız dijital ses akışını durdurur. `audio_digital_stop` da dijital ses katmanını durdurur; FM tuner ve köprü wake lock'u için genel kapanış değildir.
+- FM kullanılmayacaksa `stop` komutu dijital sesi durdurur, FM gücünü kapatmayı dener, kalıcı çalışma isteğini `false` yapar ve wake lock'u bırakır. Bu komut Android servis sürecinin mutlaka sonlanacağı anlamına gelmez.
+- [ADB rehberindeki](../../docs/adb-guide.md) istek sözleşmesiyle `stop` gönderin. Başarılı, eşleşen komut yanıtının ardından taze `status` ile `fm.on=false`, `service.desired_running=false`, `service.wake_lock_held=false` ve dijital katmanın durmuş olduğunu doğrulayın. Durum bilinmiyor veya temizleme belirsizse kapanışı doğrulanmış saymayın.
+- V6 sürekli kayıt aracındaki `stop confirmed: True` yalnızca sahip olunan FMP1 oturumunun kapanışını ifade eder; tam FM kapanışı değildir. Başka istemcinin kullanımını kesmemek için araç otomatik genel `stop` göndermez.
+
 ## RDS
 
 RDS, ses dışında istasyonun gönderdiği sayısal veridir: PS (Programme Service; istasyon adı), RT (RadioText), PI (Programme Identification), ECC (Extended Country Code), RT+ (RadioText Plus), AF (Alternative Frequencies) ve CT (Clock Time). Callback, Android servisinin olay anında uygulamaya yaptığı çağrıdır. Journal kalıcı olay günlüğü, ACK (Acknowledgment) ise host tarafının kalıcı kaydı tamamladıktan sonra verdiği onaydır.

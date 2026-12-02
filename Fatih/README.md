@@ -7,6 +7,9 @@
 
 Bu dizin, telefonun FM alıcısı ve GPS donanımını Pi'ye açan iki bağımsız, rootsuz Android uygulamasını, bilgisayar tarafındaki tanılama istemcilerini, otomatik testleri ve entegrasyon belgelerini içerir. Android uygulamaları birer donanım köprüsüdür; STT (sesten metne), bülten tespiti, LLM (Large Language Model; büyük dil modeli) ile veri çıkarımı ve dashboard (gösterge paneli) bu APK'ların içinde çalışmaz.
 
+> [!WARNING]
+> **Güç tüketimi ve açılış davranışı:** GPS Bridge v10, Android açılışında `BOOT_COMPLETED` üzerinden ADB bağlantısı beklemeden GPS servisini başlatır; bataryalı kişisel kullanımda özellikle dikkat edilmelidir. FM Bridge 7r8'de açılış receiver'ı yoktur, ancak başlatılmış servis `START_STICKY` ile yeniden oluşturulabilir ve kalıcı çalışma tercihini geri yükleyebilir. Her iki köprü de çalışırken partial wake lock yeniler. USB kablosunu çıkarmak veya yalnız dijital ses aktarımını durdurmak donanımı kapatma garantisi vermez. Sürekli harici güç hedeflenmiştir; kullanılmadığında ilgili köprüye `stop` gönderin. GPS için sonraki telefon açılışında otomatik başlama yeniden gerçekleşebilir. Ayrıntılar: [FM güç politikası](android/fm/README.md#güç-tüketimi-ve-servis-yaşam-döngüsü), [GPS uyarısı](android/gps/README.md#otomatik-başlatma-ve-güç-tüketimi).
+
 ## İlk kez okuyorsanız
 
 Bu bölüm, Android veya radyo donanımı konusunda ön bilgi gerektirmeden sistemin ne yaptığını anlatır. Ayrıntılı teknik terimler ve kısaltmalar için [terimler sözlüğüne](docs/glossary.md) başvurabilirsiniz.

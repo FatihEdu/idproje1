@@ -8,8 +8,14 @@ Rootsuz GPS (Global Positioning System; küresel konumlama sistemi) zaman tahmin
 
 GPS köprüsü standart Android `LocationManager`, `LocationListener`, `GpsStatus` ve `GpsStatus.NmeaListener` arayüzlerini kullanır; Samsung FM Binder bağımlılığı yoktur. Min/targetSdk 17, geliştirme cihazı GT-I9060. Diğer telefon ve modern Android sürümlerinde fiziksel uyumluluk doğrulanmamıştır.
 
+## Otomatik başlatma ve güç tüketimi
+
 > [!WARNING]
 > **Yüksek pil tüketimi — sürekli harici güç önerilir.** GPS Time Bridge v10, konum ve zaman gözlemlerini kesintisiz sağlayabilmek için GPS konum güncellemelerini ve GNSS/NMEA dinleyicilerini aktif tutar; işlemcinin uyumasını önleyen partial wake lock periyodik olarak yenilenir. Geliştirme cihazında, normalde yaklaşık 10 gün dayanabilen pilin GPS servisi açıkken bir gece içinde tükendiği gözlemlenmiştir. Bu, kontrollü enerji ölçümü değildir; cihaz, pil sağlığı ve alım koşullarına bağlıdır. Mevcut tasarım, karavanda USB üzerinden sürekli beslenen telefon varsayımına göre yapılmıştır. Bataryayla kullanımda dikkat edin; GPS gerekmiyorsa ADB üzerinden `stop` komutuyla servisi durdurun. İleride ihtiyaç bazlı GPS etkinleştirme ve wake lock politikası iyileştirilebilir.
+
+**FM köprüsünden önemli fark:** GPS v10 manifestinde `RECEIVE_BOOT_COMPLETED` izni ve `BootReceiver` bulunur. Android açılış bildirimi ulaştığında receiver, ADB bağlantısı veya kullanıcı arayüzü beklemeden `action=start` ile GPS servisini başlatır. GPS sağlayıcısının kullanılabilir olması yine gereklidir; açılışın gerçek cihazda uzun süreli doğrulaması henüz yapılmamıştır. Çalışan GPS servisi 90 saniyelik partial wake lock'u 30 saniyede bir yeniler. USB bağlantısının kesilmesi tek başına GPS'i durdurmaz.
+
+Bataryalı kullanımda [ADB rehberine](../../docs/adb-guide.md) uygun `stop` komutu gönderin; eşleşen başarılı yanıt ve taze durum bilgisiyle `running=false` ve `wake_lock_held=false` olduğunu doğrulayın. `stop` mevcut çalışmayı durdurur, boot receiver'ı devre dışı bırakmaz: sonraki telefon açılışında servis yeniden başlayabilir. Bu nedenle GPS Bridge'i kişisel telefonda deneme amacıyla kuranların açılış davranışından haberdar olması gerekir.
 
 ## Konum
 
