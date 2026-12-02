@@ -8,6 +8,9 @@ Rootsuz GPS (Global Positioning System; küresel konumlama sistemi) zaman tahmin
 
 GPS köprüsü standart Android `LocationManager`, `LocationListener`, `GpsStatus` ve `GpsStatus.NmeaListener` arayüzlerini kullanır; Samsung FM Binder bağımlılığı yoktur. Min/targetSdk 17, geliştirme cihazı GT-I9060. Diğer telefon ve modern Android sürümlerinde fiziksel uyumluluk doğrulanmamıştır.
 
+> [!WARNING]
+> **Yüksek pil tüketimi — sürekli harici güç önerilir.** GPS Time Bridge v10, konum ve zaman gözlemlerini kesintisiz sağlayabilmek için GPS konum güncellemelerini ve GNSS/NMEA dinleyicilerini aktif tutar; işlemcinin uyumasını önleyen partial wake lock periyodik olarak yenilenir. Geliştirme cihazında, normalde yaklaşık 10 gün dayanabilen pilin GPS servisi açıkken bir gece içinde tükendiği gözlemlenmiştir. Bu, kontrollü enerji ölçümü değildir; cihaz, pil sağlığı ve alım koşullarına bağlıdır. Mevcut tasarım, karavanda USB üzerinden sürekli beslenen telefon varsayımına göre yapılmıştır. Bataryayla kullanımda dikkat edin; GPS gerekmiyorsa ADB üzerinden `stop` komutuyla servisi durdurun. İleride ihtiyaç bazlı GPS etkinleştirme ve wake lock politikası iyileştirilebilir.
+
 ## Konum
 
 Fix, alıcının ürettiği konum çözümüdür. Callback, Android'in yeni gözlemi uygulamaya ilettiği çağrı; provider ise gözlemin geldiği konum sağlayıcısıdır. Accuracy, metre cinsinden tahmini konum doğruluğudur; bağımsız ölçüm garantisi değildir.

@@ -44,6 +44,7 @@ Güncel başarılı derlemeler tek bir [Android release'inde](https://github.com
 - [ADB ve veri sözleşmesi](#adb-ve-veri-sözleşmesi)
 - [USB üzerinden ses aktarımı](#usb-üzerinden-ses-aktarımı)
 - [Pi entegrasyonu](#pi-entegrasyonu)
+- [FM sürekli kayıt, saat sinyali ve recovery yardımcısı (V6)](tools/auxiliary/README.md)
 - [Kaynak kod organizasyonu](#kaynak-kod-organizasyonu)
 - [Derleme test ve yayınlama](#derleme-test-ve-yayınlama)
 - [Doğrulama durumu](#doğrulama-durumu)
