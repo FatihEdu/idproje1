@@ -1,3 +1,5 @@
+import math
+
 from config import FM_SERVICE, FM_JSON_PREFIX, FREQUENCY_KHZ
 
 
@@ -17,7 +19,42 @@ class FMService:
         return self.command("start")
 
     def stop(self):
-        return self.command("stop")
+        self.command("stop")
+        # An ACK alone does not prove the tuner and wake lock are off.
+        snapshot = self.status()
+        if not isinstance(snapshot, dict):
+            raise RuntimeError("FM shutdown could not be confirmed")
+        radio = snapshot.get("fm")
+        service = snapshot.get("service")
+        audio = snapshot.get("digital_audio")
+        age = snapshot.get("status_age_ms")
+        if not (
+            isinstance(radio, dict)
+            and isinstance(service, dict)
+            and isinstance(audio, dict)
+            and snapshot.get("status_error") is None
+            and type(age) in (int, float)
+            and 0 <= age <= 3000
+            and math.isfinite(age)
+            and radio.get("on") is False
+            and service.get("desired_running") is False
+            and service.get("wake_lock_held") is False
+        ):
+            raise RuntimeError("FM shutdown could not be confirmed")
+        stopped = (
+            audio.get("state") == "STOPPED"
+            and audio.get("cleanup_unconfirmed") is False
+        )
+        idle = (
+            audio.get("state") == "IDLE"
+            and "mode" in audio and audio["mode"] is None
+            and audio.get("session_id") in (None, "")
+            and ("cleanup_unconfirmed" not in audio
+                 or audio["cleanup_unconfirmed"] is False)
+        )
+        if not (stopped or idle):
+            raise RuntimeError("FM digital shutdown could not be confirmed")
+        return snapshot
 
     def ping(self):
         return self.command("ping")

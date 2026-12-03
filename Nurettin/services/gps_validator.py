@@ -21,6 +21,7 @@ def validate_gps(data):
         and data.get("gps_provider_enabled") is True
         and position.get("valid") is True
         and position.get("state") == "VALID"
+        and position.get("source") == "GPS_PROVIDER"
         and valid_number(latitude)
         and valid_number(longitude)
         and valid_number(accuracy)

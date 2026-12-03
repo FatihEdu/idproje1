@@ -1,3 +1,4 @@
 pytest
 pydantic
 python-dotenv
+websockets==16.0

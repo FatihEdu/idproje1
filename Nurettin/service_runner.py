@@ -5,6 +5,7 @@ import threading
 
 from main import prepare_device, capture_device, shutdown_device, cleanup_after_error
 from config import FREQUENCY_KHZ
+from services.telemetry import telemetry_monitor
 
 
 def run_loop(capture, stop_event, pause=2):
@@ -56,13 +57,14 @@ def main():
         context = prepare_device(args.serial, frequency=args.frequency_khz)
 
         try:
-            run_loop(
-                lambda: capture_device(
-                    context, args.seconds
-                ),
-                stop_event,
-                args.pause,
-            )
+            with telemetry_monitor(context[1], context[2]):
+                run_loop(
+                    lambda: capture_device(
+                        context, args.seconds
+                    ),
+                    stop_event,
+                    args.pause,
+                )
         except Exception:
             cleanup_after_error(context)
             raise

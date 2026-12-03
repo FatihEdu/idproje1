@@ -21,6 +21,14 @@ def test_startup_failure(tmp_path, stage):
          patch("main.RDSStore"):
 
         f = fm.return_value
+        f.status.return_value = {
+            "fm": {
+                "on": True,
+                "frequency_khz": 103000,
+                "rds_enabled": True,
+                "rds_listener_registered": True,
+            }
+        }
         g = gps.return_value
 
         error = RuntimeError("Startup failed")

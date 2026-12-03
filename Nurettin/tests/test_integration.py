@@ -25,6 +25,11 @@ class FakeAndroid:
         self.responses = {}
         self.actions = []
         self.forwarded = False
+        self.events = [{
+            "event_id": "00000000-0000-4000-8000-000000000001",
+            "seq": 1,
+            "ps": "TEST FM",
+        }]
 
     def run(self, *args, **kwargs):
         if args[:3] == ("shell", "am", "startservice"):
@@ -46,6 +51,12 @@ class FakeAndroid:
                     )
                 elif action == "rds_on":
                     self.rds_on = True
+                elif action == "ack":
+                    seq = int(args[args.index("ack_seq") + 1])
+                    self.events = [
+                        e for e in self.events
+                        if e["seq"] > seq
+                    ]
                 elif action == "audio_stream_start":
                     self.streaming = True
                 elif action == "audio_stream_stop":
@@ -74,8 +85,17 @@ class FakeAndroid:
             if service == FM_SERVICE:
                 data = {
                     "responses": self.responses.get(service, []),
+                    "status_error": None,
+                    "status_age_ms": 0,
+                    "service": {
+                        "desired_running": self.fm_on,
+                        "wake_lock_held": self.fm_on,
+                    },
                     "fm": {
                         "on": self.fm_on,
+                        "rds_enabled": self.rds_on,
+                        "rds_listener_registered": self.rds_on,
+                        "status_error": None,
                         "frequency_khz": self.frequency,
                         "rssi_raw": 65,
                         "snr_raw": 20,
@@ -85,9 +105,7 @@ class FakeAndroid:
                         "rt": "Weather broadcast",
                         "receiving": self.rds_on,
                     },
-                    "events": [
-                        {"event_id": 1, "ps": "TEST FM"}
-                    ],
+                    "events": self.events.copy(),
                     "digital_audio": {
                         "state": (
                             "RUNNING" if self.streaming
@@ -97,7 +115,12 @@ class FakeAndroid:
                         "cleanup_unconfirmed": False,
                         "port": 8080,
                         "session_id": "test-session",
-                        "token": "test-token",
+                        "token": "0123456789abcdef0123456789abcdef",
+                        "sample_rate": 44100,
+                        "channels": 2,
+                        "bits_per_sample": 16,
+                        "encoding": "PCM_S16LE",
+                        "source": 9,
                     },
                 }
 
@@ -106,10 +129,12 @@ class FakeAndroid:
             data = {
                 "responses": self.responses.get(service, []),
                 "running": self.gps_on,
+                "wake_lock_held": self.gps_on,
                 "gps_provider_enabled": True,
                 "position": {
                     "valid": True,
                     "state": "VALID",
+                    "source": "GPS_PROVIDER",
                     "latitude": 41.01,
                     "longitude": 28.97,
                     "accuracy_m": 10,
@@ -140,7 +165,7 @@ def serve_audio(listener, gap, errors):
             conn.settimeout(5)
 
             with conn.makefile("rb") as reader:
-                assert reader.readline() == b"test-token\n"
+                assert reader.readline() == b"0123456789abcdef0123456789abcdef\n"
 
             conn.sendall(b"FMP1 test-session\n")
 
@@ -243,13 +268,14 @@ def test_android_pipeline(tmp_path, monkeypatch, gap):
                 assert android.gps_on is False
                 assert android.fm_on is False
 
-                assert "test-token" not in result.read_text(
+                assert "0123456789abcdef0123456789abcdef" not in result.read_text(
                     encoding="utf-8"
                 )
 
             assert android.streaming is False
             assert android.forwarded is False
-            assert (FM_SERVICE, "ack") not in android.actions
+            assert (FM_SERVICE, "ack") in android.actions
+            assert android.events == []
 
         finally:
             worker.join(timeout=6)

@@ -57,10 +57,72 @@ def run_demo(seconds=1, base="data"):
     ).publish(output, metadata)
 
 
-def save_rds(store, serial, snapshot):
-    store.save_events(
-        serial, snapshot.get("events", [])
-    )
+def save_rds(store, serial, snapshot, fm):
+    events = snapshot.get("events")
+
+    if not isinstance(events, list) or len(events) > 128:
+        raise ValueError("Invalid RDS event page")
+
+    if not events:
+        return 0
+
+    previous_seq = 0
+    event_ids = set()
+
+    for event in events:
+        if not isinstance(event, dict):
+            raise ValueError("Invalid RDS event")
+
+        seq = event.get("seq")
+        event_id = event.get("event_id")
+
+        if type(seq) is not int or not previous_seq < seq <= 2**63 - 1:
+            raise ValueError("Invalid RDS sequence")
+
+        if not isinstance(event_id, str) or not event_id:
+            raise ValueError("Invalid RDS event ID")
+
+        if event_id in event_ids:
+            raise ValueError("Duplicate event ID in page")
+
+        event_ids.add(event_id)
+        previous_seq = seq
+
+    inserted = store.save_events(serial, events)
+
+    # ACK only after successful database commit.
+    fm.ack(previous_seq)
+
+    return inserted
+
+
+def verify_fm_state(snapshot, frequency):
+    if not isinstance(snapshot, dict):
+        raise ValueError("Invalid FM snapshot")
+
+    radio = snapshot.get("fm")
+
+    if not isinstance(radio, dict):
+        raise ValueError("Missing FM state")
+
+    if snapshot.get("status_error") is not None or radio.get("status_error"):
+        raise RuntimeError("FM status readback failed")
+
+    if radio.get("on") is not True:
+        raise RuntimeError("FM radio is not on")
+
+    actual = radio.get("frequency_khz")
+
+    if type(actual) is not int or actual != frequency:
+        raise RuntimeError("FM frequency mismatch")
+
+    if radio.get("rds_enabled") is not True:
+        raise RuntimeError("RDS is not enabled")
+
+    if radio.get("rds_listener_registered") is not True:
+        raise RuntimeError("RDS listener is not registered")
+
+    return radio
 
 
 def prepare_device(serial, base="data", frequency=FREQUENCY_KHZ):
@@ -80,7 +142,7 @@ def prepare_device(serial, base="data", frequency=FREQUENCY_KHZ):
         fm.start()
 
         stage = "stream_state"
-        session.wait_state("STOPPED")
+        session.wait_state("STOPPED", allow_idle=True)
         safe_to_cleanup = True
 
         stage = "fm_tune"
@@ -88,6 +150,9 @@ def prepare_device(serial, base="data", frequency=FREQUENCY_KHZ):
 
         stage = "rds_enable"
         fm.rds_on()
+
+        stage = "fm_readback"
+        verify_fm_state(fm.status(), frequency)
 
         stage = "gps_start"
         gps.start()
@@ -104,7 +169,7 @@ def prepare_device(serial, base="data", frequency=FREQUENCY_KHZ):
 
         if safe_to_cleanup:
             try:
-                session.wait_state("STOPPED")
+                session.wait_state("STOPPED", allow_idle=True)
 
                 try:
                     if gps_started:
@@ -135,14 +200,14 @@ def capture_device(context, seconds=60, base="data"):
     serial, fm, gps, session, store = context
 
     before = fm.get_data()
-    save_rds(store, serial, before)
+    save_rds(store, serial, before, fm)
 
     output = new_audio_path(base)
 
     session.capture(output, seconds)
 
     after = fm.get_data()
-    save_rds(store, serial, after)
+    save_rds(store, serial, after, fm)
 
     try:
         gps_data = validate_gps(gps.get_data())
@@ -190,7 +255,7 @@ def run_device(serial, seconds=60, base="data", frequency=FREQUENCY_KHZ):
 def shutdown_device(context):
     _, fm, gps, session, _ = context
 
-    session.wait_state("STOPPED")
+    session.wait_state("STOPPED", allow_idle=True)
     try:
         gps.stop()
     finally:

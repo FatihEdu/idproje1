@@ -27,6 +27,8 @@ class RDSStore:
         inserted = 0
 
         with closing(sqlite3.connect(self.database)) as db:
+            db.execute("PRAGMA synchronous=FULL")
+
             with db:
                 for event in events:
                     event_id = event.get("event_id")

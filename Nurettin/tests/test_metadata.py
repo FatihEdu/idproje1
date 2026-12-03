@@ -58,6 +58,7 @@ def gps_data():
         "position": {
             "valid": True,
             "state": "VALID",
+            "source": "GPS_PROVIDER",
             "latitude": 41.01,
             "longitude": 28.97,
             "accuracy_m": 10,
@@ -93,5 +94,20 @@ def test_invalid_coordinates():
 def test_gps_not_running():
     data = gps_data()
     data["running"] = False
+
+    assert validate_gps(data)["position_valid"] is False
+
+
+@pytest.mark.parametrize("source", [None, "", "NMEA"])
+def test_invalid_gps_source(source):
+    data = gps_data()
+    data["position"]["source"] = source
+
+    assert validate_gps(data)["position_valid"] is False
+
+
+def test_missing_gps_source():
+    data = gps_data()
+    data["position"].pop("source")
 
     assert validate_gps(data)["position_valid"] is False

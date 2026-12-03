@@ -9,7 +9,7 @@ def test_gps_confirmed_stop():
     adb = Mock()
 
     adb.run.return_value = (
-        'FMGPS_JSON: {"running": false}'
+        'FMGPS_JSON: {"running": false, "wake_lock_held": false}'
     )
 
     assert GPSService(adb).stop() is True
@@ -55,10 +55,19 @@ def test_gps_stop_rejected():
 
 def test_prepare_starts_gps(tmp_path):
     with patch("main.ADBService"), \
-         patch("main.FMService"), \
+         patch("main.FMService") as fm, \
          patch("main.GPSService") as gps, \
          patch("main.StreamSession"), \
          patch("main.RDSStore"):
+
+        fm.return_value.status.return_value = {
+            "fm": {
+                "on": True,
+                "frequency_khz": 103000,
+                "rds_enabled": True,
+                "rds_listener_registered": True,
+            }
+        }
 
         app.prepare_device(
             "test-device", tmp_path

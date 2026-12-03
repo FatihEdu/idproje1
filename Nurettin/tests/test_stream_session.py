@@ -21,7 +21,12 @@ def create_fm():
                 "mode": "stream",
                 "port": 5000,
                 "session_id": "session123",
-                "token": "test-token",
+                "token": "0123456789abcdef0123456789abcdef",
+                "sample_rate": 44100,
+                "channels": 2,
+                "bits_per_sample": 16,
+                "encoding": "PCM_S16LE",
+                "source": 9,
             }
         },
         {
@@ -168,7 +173,56 @@ def test_invalid_session_credentials(field, value):
     audio = {
         "port": 8080,
         "session_id": "session123",
-        "token": "token123",
+        "token": "0123456789abcdef0123456789abcdef",
+        "sample_rate": 44100,
+        "channels": 2,
+        "bits_per_sample": 16,
+        "encoding": "PCM_S16LE",
+        "source": 9,
+    }
+
+    audio[field] = value
+
+    with patch.object(
+        service,
+        "wait_state",
+        side_effect=[{}, audio, {}],
+    ):
+        with pytest.raises(ValueError):
+            service.capture("test.wav", 1)
+
+    fm.stream_stop.assert_called_once()
+    fm.adb.run.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("sample_rate", 48000),
+        ("channels", 1),
+        ("bits_per_sample", 24),
+        ("encoding", "PCM_S16BE"),
+        ("source", 1),
+        ("token", "invalid"),
+        ("token", "A" * 32),
+        ("port", "8080"),
+        ("port", True),
+        ("port", 0),
+    ],
+)
+def test_invalid_stream_format(field, value):
+    fm = Mock()
+    service = StreamSession(fm)
+
+    audio = {
+        "port": 8080,
+        "session_id": "session123",
+        "token": "0123456789abcdef0123456789abcdef",
+        "sample_rate": 44100,
+        "channels": 2,
+        "bits_per_sample": 16,
+        "encoding": "PCM_S16LE",
+        "source": 9,
     }
 
     audio[field] = value

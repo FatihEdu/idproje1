@@ -1,4 +1,5 @@
 import time
+import re
 
 from config import SAMPLE_RATE
 from services.audio_stream import connect_stream
@@ -10,13 +11,24 @@ class StreamSession:
         self.fm = fm
         self.adb = fm.adb
 
-    def wait_state(self, state, timeout=12):
+    def wait_state(self, state, timeout=12, *, allow_idle=False):
         deadline = time.monotonic() + timeout
 
         while time.monotonic() < deadline:
             remaining = deadline - time.monotonic()
             data = self.fm.get_data(timeout=remaining)
             audio = data.get("digital_audio", {})
+
+            # FM Bridge 7r8 omits cleanup_unconfirmed in a never-started IDLE state.
+            if (
+                allow_idle and state == "STOPPED"
+                and audio.get("state") == "IDLE"
+                and "mode" in audio and audio["mode"] is None
+                and audio.get("session_id") in (None, "")
+                and ("cleanup_unconfirmed" not in audio
+                     or audio["cleanup_unconfirmed"] is False)
+            ):
+                return audio
 
             if audio.get("state") == state:
                 if state == "RUNNING":
@@ -39,8 +51,8 @@ class StreamSession:
 
         host_port = None
 
-        # Verify that no previous stream is active.
-        self.wait_state("STOPPED")
+        # Verify that no previous stream is active (including initial IDLE).
+        self.wait_state("STOPPED", allow_idle=True)
 
         try:
             self.fm.stream_start()
@@ -53,18 +65,34 @@ class StreamSession:
         try:
             audio = self.wait_state("RUNNING")
 
-            phone_port = int(audio["port"])
-            session_id = audio["session_id"]
-            token = audio["token"]
+            phone_port = audio.get("port")
+            session_id = audio.get("session_id")
+            token = audio.get("token")
 
-            if not 1 <= phone_port <= 65535:
+            if type(phone_port) is not int or not 1 <= phone_port <= 65535:
                 raise ValueError("Invalid phone port")
 
             if not isinstance(session_id, str) or not session_id:
                 raise ValueError("Invalid session ID")
 
-            if not isinstance(token, str) or not token:
+            if not isinstance(token, str) or not re.fullmatch(
+                r"[0-9a-f]{32}", token
+            ):
                 raise ValueError("Invalid stream token")
+
+            expected_format = {
+                "sample_rate": 44100,
+                "channels": 2,
+                "bits_per_sample": 16,
+                "encoding": "PCM_S16LE",
+                "source": 9,
+            }
+
+            for field, expected in expected_format.items():
+                actual = audio.get(field)
+
+                if type(actual) is not type(expected) or actual != expected:
+                    raise ValueError(f"Invalid audio format: {field}")
 
             result = self.adb.run(
                 "forward",

@@ -69,7 +69,8 @@ class GPSService:
             output, GPS_JSON_PREFIX
         )
 
-        if data.get("running") is not False:
+        if (data.get("running") is not False
+                or data.get("wake_lock_held") is not False):
             raise RuntimeError(
                 "GPS shutdown could not be confirmed"
             )
