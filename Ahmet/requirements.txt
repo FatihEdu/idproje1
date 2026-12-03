@@ -1,0 +1,6 @@
+ollama
+pydantic
+sherpa-onnx
+huggingface_hub
+librosa
+soundfile

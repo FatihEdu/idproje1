@@ -1,0 +1,30 @@
+{
+  "baglam_kelimeleri": [
+    "hava durumu", "hava tahmin", "meteoroloji", "sıcaklık", "derece",
+    "parçalı", "bulutlu", "sağanak", "sağağanak", "sağanat", "yağış", "yağmur",
+    "kar yağış", "karla karışık", "rüzgar", "fırtına", "sis", "pus", "puz"
+  ],
+  "deniz_raporu_kelimeleri": [
+    "denizlerimizde", "dal yüksekliği", "görüş uzaklığı", "fırtınams"
+  ],
+  "durum_eslesmeleri": [
+    ["parçalı ve çok bulutlu", "Parçalı ve Çok Bulutlu"],
+    ["parçalı bulutlu", "Parçalı Bulutlu"],
+    ["çok bulutlu", "Çok Bulutlu"],
+    ["az bulutlu", "Az Bulutlu"],
+    ["karla karışık", "Karla Karışık Yağmurlu"],
+    ["kar yağışlı", "Kar Yağışlı"],
+    ["karlı", "Karlı"],
+    ["sağanak yağışlı", "Sağanak Yağışlı"],
+    ["sağanak", "Sağanak Yağışlı"],
+    ["yağmurlu", "Yağmurlu"],
+    ["yağışlı", "Yağışlı"],
+    ["güneşli", "Güneşli"],
+    ["bulutlu", "Bulutlu"],
+    ["sisli", "Sisli"],
+    ["rüzgarlı", "Rüzgarlı"],
+    ["fırtına", "Fırtına"],
+    ["açık", "Açık"]
+  ],
+  "bolge_sinir_regex": "\\b(marmara|ege|akdeniz|iç anadolu|karadeniz|doğu anadolu|güneydoğu|daha ayrıntılı|denizlerimizde)\\b"
+}
