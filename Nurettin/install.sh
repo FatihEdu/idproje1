@@ -37,7 +37,7 @@ mkdir -p "$APP_DIR"/{services,tests,data,logs}
 
 install -m 644 \
     main.py service_runner.py config.py \
-    requirements.txt README.md .env.example \
+    requirements.txt README.md TELEMETRY.md .env.example \
     "$APP_DIR/"
 
 install -m 644 services/*.py "$APP_DIR/services/"

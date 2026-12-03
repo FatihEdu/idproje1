@@ -30,12 +30,25 @@ class STTBridge:
                 ),
             }
 
+        created_at = datetime.now(timezone.utc).isoformat()
+        metadata = dict(metadata)
+
+        frequency = metadata.get("frequency_khz")
+        frequency_text = (
+            f"{frequency:,}".replace(",", ".") + " kHz"
+            if type(frequency) is int
+            and 87500 <= frequency <= 108000
+            else "bilinmiyor"
+        )
+
+        metadata.setdefault("rds_ps", metadata.get("station"))
+        metadata.setdefault("frekans", frequency_text)
+        metadata.setdefault("timestamp", created_at)
+
         job = {
             "schema_version": 1,
             "job_id": audio_path.stem,
-            "created_at": datetime.now(
-                timezone.utc
-            ).isoformat(),
+            "created_at": created_at,
             "audio_path": str(audio_path),
             "audio": audio_info,
             "metadata": metadata,

@@ -7,6 +7,10 @@ MIN_FREE_BYTES = 256 * 1024 * 1024
 MAX_PENDING_JOBS = 100
 
 
+class CapacityError(RuntimeError):
+    pass
+
+
 def check_capacity(base, seconds):
     base = Path(base)
     base.mkdir(parents=True, exist_ok=True)
@@ -19,13 +23,13 @@ def check_capacity(base, seconds):
     free = shutil.disk_usage(base).free
 
     if free < MIN_FREE_BYTES + required:
-        raise RuntimeError("Insufficient disk space")
+        raise CapacityError("Insufficient disk space")
 
     inbox = base / "inbox"
     pending = sum(1 for _ in inbox.glob("*.json"))
 
     if pending >= MAX_PENDING_JOBS:
-        raise RuntimeError("STT job queue is full")
+        raise CapacityError("STT job queue is full")
 
 
 def validate_frequency(frequency):

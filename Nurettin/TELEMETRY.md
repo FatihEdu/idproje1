@@ -9,7 +9,7 @@ Target sampling interval: 2 seconds.
 
 ## API
 
-Suggested endpoint: ws://BACKEND_HOST:PORT/ws/telemetry (not yet agreed)
+Backend endpoint: ws://127.0.0.1:5000/ws/telemetry
 Native WebSocket, one JSON text message per sample, no required application ACK.
 Persistent connection, ping/pong keepalive, reconnect backoff 2–30 seconds.
 HTTP POST remains available only when an http:// or https:// URL is configured.
@@ -81,10 +81,10 @@ data/telemetry/latest.json
 
 ## Status
 
-- Automated tests: 141 passed on Windows.
+- Automated tests: 182 passed on Windows and Ubuntu WSL.
 - Simulated telemetry JSON: PASS.
 - Local HTTP delivery test: PASS.
 - Physical device integration: pending.
-- Actual backend endpoint: pending.
+- Izzet backend integration: PASS on Windows.
 
 Delivery is best-effort, without a persistent retry queue. During outages only the latest local JSON is retained; no historical replay. WebSocket transport does not prove backend persistence. Use wss:// for untrusted networks; confirm protocol, endpoint and authentication with backend owner.

@@ -6,6 +6,7 @@ import threading
 from main import prepare_device, capture_device, shutdown_device, cleanup_after_error
 from config import FREQUENCY_KHZ
 from services.telemetry import telemetry_monitor
+from services.runtime_guard import CapacityError
 
 
 def run_loop(capture, stop_event, pause=2):
@@ -13,7 +14,14 @@ def run_loop(capture, stop_event, pause=2):
         raise ValueError("Invalid pause")
 
     while not stop_event.is_set():
-        result = capture()
+        try:
+            result = capture()
+        except CapacityError as exc:
+            logging.warning("Capture paused: %s", exc)
+            if stop_event.wait(max(5, pause)):
+                break
+            continue
+
         logging.info("STT job prepared: %s", result)
 
         if stop_event.wait(pause):
