@@ -81,7 +81,7 @@ data/telemetry/latest.json
 
 ## Status
 
-- Automated tests: 182 passed on Windows and Ubuntu WSL.
+- Automated tests: 192 passed on Windows and Ubuntu WSL.
 - Simulated telemetry JSON: PASS.
 - Local HTTP delivery test: PASS.
 - Physical device integration: pending.

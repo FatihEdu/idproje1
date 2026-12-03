@@ -74,9 +74,9 @@ Automatic service restart is disabled for safety.
 
 ## Verification - 2026-12-03
 
-- Windows: 182/182 tests passed.
-- Ubuntu WSL: 182/182 tests passed.
-- Transient systemd test: 182/182 passed.
+- Windows: 192/192 tests passed.
+- Ubuntu WSL: 192/192 tests passed.
+- Transient systemd test: 192/192 passed.
 - Adapted systemd configuration: PASS.
 - Python dependency check: PASS.
 - Bash installer syntax: PASS.
@@ -84,15 +84,15 @@ Automatic service restart is disabled for safety.
 - Local WebSocket and reconnect tests: PASS.
 - Simulated device shutdown tests: PASS.
 
-Peak memory during systemd test: 36.5 MB.
+Peak memory during systemd test: 47.9 MB.
 This is not a physical Pi runtime measurement.
 
 ## Pending Integration
 
 - Physical Raspberry Pi and Android verification
-- Actual backend WebSocket endpoint and authentication
-- STT/LLM consumer integration
-- End-to-end dashboard verification
+- Physical backend deployment and authentication
+- Physical STT/LLM deployment and shared permissions
+- Final web dashboard verification
 - Physical device reboot and shutdown acceptance
 
 Recording sessions are not gapless.
@@ -145,3 +145,53 @@ is full, capture pauses while telemetry continues.
 Capture resumes when capacity becomes available.
 
 Backend authentication is optional and must be coordinated.
+
+
+## DSP Preprocessor - Independent Signal Channel
+
+The original audio and STT job contract remain unchanged.
+
+Channel 1:
+- WAV: /opt/fm-weather/data/audio
+- STT jobs: /opt/fm-weather/data/inbox
+
+Channel 2:
+- DSP signals: /opt/fm-weather/data/signals
+- One JSON file per recording with detected matches.
+- Same job_id as the corresponding STT job.
+
+Detector source:
+Fatih/tools/auxiliary/tone_detector.py
+Imported unchanged from repository commit 5c3b576.
+
+Signal schema:
+- schema_version: 1
+- event_type: time_signal
+- job_id
+- detected_at_host_utc
+- frequency_khz
+- station
+- detector
+- frame_reference: wav_relative
+- sample_rate: 44100
+- bulletin_verified: false
+- matches
+
+Ahmet may consume or ignore this independent channel.
+The signal file is published before the STT job.
+
+Detection runs on completed WAV recordings.
+Recording gaps and split signals may cause missed detections.
+A missing signal file does not prove absence of a time signal.
+A time signal does not prove a weather bulletin.
+
+DSP errors do not prevent normal STT job publication.
+Signal files are retained until explicitly cleaned up.
+Coordinate retention and access permissions during deployment.
+
+Verification:
+- Windows: 192 tests passed.
+- Ubuntu WSL: 192 tests passed.
+- Transient systemd: 192 tests passed.
+- 10 additional DSP and pipeline tests passed.
+- Physical Raspberry Pi DSP verification remains pending.

@@ -18,6 +18,7 @@ from services.gps_validator import validate_gps
 from services.stream_session import StreamSession
 from services.rds_store import RDSStore
 from services.stt_bridge import STTBridge
+from services.time_signal import publish_time_signals
 from services.runtime_guard import check_capacity, validate_frequency
 
 
@@ -231,6 +232,10 @@ def capture_device(context, seconds=60, base="data"):
         "rds_content_age_ms": rds.get("content_age_ms"),
         "gps": gps_data,
     }
+
+    publish_time_signals(
+        output, metadata, Path(base) / "signals"
+    )
 
     return STTBridge(
         Path(base) / "inbox"
