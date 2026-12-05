@@ -1,9 +1,173 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FM Weather — İşlev testi</title><link rel="stylesheet" href="technical.css"></head><body>
-<h1>FM Weather — İşlev testi</h1><p>Geçici mühendislik ekranı; nihai görsel tasarım değildir. FM yayınından alınan eğitim amaçlı veriler.</p>
-<form id="connect"><label>Backend <input id="origin" type="url" required size="30"></label><button>Bağlan</button> <button type="button" id="disconnect">Bağlantıyı kes</button></form><p id="status" role="status">Bağlantı yok.</p><p id="warning"></p>
-<nav><a href="#weather">Hava durumu</a> · <a href="#radio">FM/GPS</a> · <a href="#archive">Bülten arşivi</a> · <a href="#system">Sistem</a></nav>
-<section id="weather"><h2>Türkiye / 81 il</h2><p id="map-status" role="status">Harita hazırlanıyor.</p><label>Yerel il sınırları GeoJSON <input type="file" accept=".json,.geojson,application/json" id="geometry"></label><svg id="map" viewBox="0 0 1000 480" aria-label="Türkiye il haritası"></svg><p>Harita sınırları: OpenStreetMap katkıcıları / cihadturhan / theaiagent (ODbL 1.0; kaynak: assets/MAP_SOURCE.md).</p><p id="coverage"></p><label>İl seç <select id="city"></select></label><button id="city-refresh">Geçmişi getir</button><p id="city-status" role="status"></p><pre id="city-detail">—</pre><label>İl ara <input id="city-search"></label><label><input id="only-data" type="checkbox"> Yalnızca kayıtlı iller</label><div class="scroll"><table><thead><tr><th>İl</th><th>Hava</th><th>°C</th><th>Min</th><th>Max</th><th>Durum</th><th>Alınma zamanı</th></tr></thead><tbody id="cities"></tbody></table></div></section>
-<section id="radio"><h2>FM ve GPS</h2><p id="radio-status"></p><dl id="radio-fields"></dl><h3>Canlı grafikler (ham değer)</h3><label>Geçmiş <select id="range"><option value="live">Son 120 kayıt (canlı)</option><option value="5">Son 5 dakika</option><option value="15">Son 15 dakika</option><option value="30">Son 30 dakika</option><option value="60">Son 60 dakika</option></select></label><button id="history-refresh">Yenile</button><p id="history-status"></p><h4>SNR</h4><svg id="snr-chart" viewBox="0 0 720 200" role="img" aria-label="SNR geçmiş grafiği"></svg><h4>RSSI</h4><svg id="rssi-chart" viewBox="0 0 720 200" role="img" aria-label="RSSI geçmiş grafiği"></svg><div class="scroll"><table><thead><tr><th>Zaman</th><th>kHz</th><th>SNR</th><th>RSSI</th><th>Kalite</th></tr></thead><tbody id="history"></tbody></table></div><details><summary>Ham telemetri (tüm alanlar)</summary><pre id="telemetry">—</pre></details></section>
-<section id="archive"><h2>Son bülten / STT</h2><dl id="bulletin-fields"></dl><h3>Ham transkript</h3><pre id="transcript">—</pre><details><summary>Son bülten JSON</summary><pre id="bulletin">—</pre></details><h3>Bülten arşivi</h3><label>İl <input id="bulletin-city"></label><label>İnceleme <select id="review"><option value="">Tümü</option><option value="true">Gerekli</option><option value="false">Gerekli değil</option></select></label><button id="bulletin-refresh">Ara</button><button id="prev">Önceki</button><button id="next">Sonraki</button><p id="archive-status"></p><div class="scroll"><table><thead><tr><th>ID</th><th>Kaynak</th><th>Alınma</th><th>Tahmin sayısı</th><th>İnceleme</th></tr></thead><tbody id="bulletin-list"></tbody></table></div><pre id="bulletin-detail">—</pre></section>
-<section id="system"><h2>Sistem sağlığı</h2><dl id="health-fields"></dl><details><summary>Tüm sağlık verileri</summary><pre id="health">—</pre></details><h3>Telemetri hataları</h3><pre id="logs">—</pre><p>Android uygulamasının ham logları ve ses akışı API v1'de sunulmuyor.</p></section>
-<script type="module" src="src/main.js"></script></body></html>
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>FM Weather — İşlev testi</title>
+    <link rel="stylesheet" href="technical.css" />
+  </head>
+  <body>
+    <h1>FM Weather — İşlev testi</h1>
+    <p>
+      Geçici mühendislik ekranı; nihai görsel tasarım değildir. FM yayınından
+      alınan eğitim amaçlı veriler.
+    </p>
+    <form id="connect">
+      <label>Backend <input id="origin" type="url" required size="30" /></label
+      ><button>Bağlan</button>
+      <button type="button" id="disconnect">Bağlantıyı kes</button>
+    </form>
+    <p id="status" role="status">Bağlantı yok.</p>
+    <p id="warning"></p>
+    <nav>
+      <a href="#weather">Hava durumu</a> · <a href="#radio">FM/GPS</a> ·
+      <a href="#archive">Bülten arşivi</a> · <a href="#system">Sistem</a>
+    </nav>
+    <section id="weather">
+      <h2>Türkiye / 81 il</h2>
+      <p id="map-status" role="status">Harita hazırlanıyor.</p>
+      <label
+        >Yerel il sınırları GeoJSON
+        <input
+          type="file"
+          accept=".json,.geojson,application/json"
+          id="geometry" /></label
+      ><svg
+        id="map"
+        viewBox="0 0 1000 480"
+        aria-label="Türkiye il haritası"
+      ></svg>
+      <p>
+        Harita sınırları: OpenStreetMap katkıcıları / cihadturhan / theaiagent
+        (ODbL 1.0; kaynak: assets/MAP_SOURCE.md).
+      </p>
+      <p id="coverage"></p>
+      <label
+        >İl seç
+        <select id="city"></select></label
+      ><button id="city-refresh">Geçmişi getir</button>
+      <p id="city-status" role="status"></p>
+      <pre id="city-detail">—</pre>
+      <label>İl ara <input id="city-search" /></label
+      ><label
+        ><input id="only-data" type="checkbox" /> Yalnızca kayıtlı iller</label
+      >
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>İl</th>
+              <th>Hava</th>
+              <th>°C</th>
+              <th>Min</th>
+              <th>Max</th>
+              <th>Durum</th>
+              <th>Alınma zamanı</th>
+            </tr>
+          </thead>
+          <tbody id="cities"></tbody>
+        </table>
+      </div>
+    </section>
+    <section id="radio">
+      <h2>FM ve GPS</h2>
+      <p id="radio-status"></p>
+      <dl id="radio-fields"></dl>
+      <h3>Canlı grafikler (ham değer)</h3>
+      <label
+        >Geçmiş
+        <select id="range">
+          <option value="live">Son 120 kayıt (canlı)</option>
+          <option value="5">Son 5 dakika</option>
+          <option value="15">Son 15 dakika</option>
+          <option value="30">Son 30 dakika</option>
+          <option value="60">Son 60 dakika</option>
+        </select></label
+      ><button id="history-refresh">Yenile</button>
+      <p id="history-status"></p>
+      <h4>SNR</h4>
+      <svg
+        id="snr-chart"
+        viewBox="0 0 720 200"
+        role="img"
+        aria-label="SNR geçmiş grafiği"
+      ></svg>
+      <h4>RSSI</h4>
+      <svg
+        id="rssi-chart"
+        viewBox="0 0 720 200"
+        role="img"
+        aria-label="RSSI geçmiş grafiği"
+      ></svg>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Zaman</th>
+              <th>kHz</th>
+              <th>SNR</th>
+              <th>RSSI</th>
+              <th>Kalite</th>
+            </tr>
+          </thead>
+          <tbody id="history"></tbody>
+        </table>
+      </div>
+      <details>
+        <summary>Ham telemetri (tüm alanlar)</summary>
+        <pre id="telemetry">—</pre>
+      </details>
+    </section>
+    <section id="archive">
+      <h2>Son bülten / STT</h2>
+      <dl id="bulletin-fields"></dl>
+      <h3>Ham transkript</h3>
+      <pre id="transcript">—</pre>
+      <details>
+        <summary>Son bülten JSON</summary>
+        <pre id="bulletin">—</pre>
+      </details>
+      <h3>Bülten arşivi</h3>
+      <label>İl <input id="bulletin-city" /></label
+      ><label
+        >İnceleme
+        <select id="review">
+          <option value="">Tümü</option>
+          <option value="true">Gerekli</option>
+          <option value="false">Gerekli değil</option>
+        </select></label
+      ><button id="bulletin-refresh">Ara</button
+      ><button id="prev">Önceki</button><button id="next">Sonraki</button>
+      <p id="archive-status"></p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Kaynak</th>
+              <th>Alınma</th>
+              <th>Tahmin sayısı</th>
+              <th>İnceleme</th>
+            </tr>
+          </thead>
+          <tbody id="bulletin-list"></tbody>
+        </table>
+      </div>
+      <pre id="bulletin-detail">—</pre>
+    </section>
+    <section id="system">
+      <h2>Sistem sağlığı</h2>
+      <dl id="health-fields"></dl>
+      <details>
+        <summary>Tüm sağlık verileri</summary>
+        <pre id="health">—</pre>
+      </details>
+      <h3>Telemetri hataları</h3>
+      <pre id="logs">—</pre>
+      <p>
+        Android uygulamasının ham logları ve ses akışı API v1'de sunulmuyor.
+      </p>
+    </section>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

@@ -1,9 +1,161 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#152b45"><title>FM Weather | Canlı İzleme</title><link rel="stylesheet" href="dashboard.css"></head>
-<body><main id="screen" aria-label="FM Weather canlı izleme ekranı">
-<header class="top"><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 16 10 36h20L20 16zm-5 10 10 5m0-5-10 5M13 7a12 12 0 0 0 0 18m14-18a12 12 0 0 1 0 18M7 2a19 19 0 0 0 0 28M33 2a19 19 0 0 1 0 28"/><circle cx="20" cy="12" r="3" fill="currentColor"/></g></svg><strong>FM Weather</strong></div><span class="subtitle">Hava Durumu ve Radyo İzleme Platformu</span><div class="head-right"><span class="mode">▶ Canlı İzleme Modu</span><span id="overall" class="indicator pending"><i></i><span id="overall-text">Bağlanıyor</span></span><span class="last">Son güncelleme: <b id="last-update">—</b></span></div></header>
-<div class="content"><div class="upper"><section class="panel map-panel"><div class="bar"><h2><span class="section-icon">▧</span> Türkiye Hava Durumu</h2><span id="map-update">Harita güncelleme: —</span></div><div class="map-body"><svg id="map" viewBox="0 0 1000 480" role="img" aria-label="Türkiye il sınırları ve hava durumu"></svg><div id="map-message" class="map-message">Harita hazırlanıyor…</div><span class="map-credit">© OpenStreetMap katkıcıları · ODbL 1.0</span></div><div class="legend"><strong>Hava Durumu Sembolleri:</strong><span data-weather="sun">Güneşli</span><span data-weather="cloud">Bulutlu</span><span data-weather="rain">Yağmurlu</span><span data-weather="snow">Karlı</span><span data-weather="partly">Parçalı Bulutlu</span></div><div class="map-meta" id="coverage">81 il · Veri bekleniyor</div></section>
-<section class="panel province-panel" aria-label="81 il otomatik hava durumu gösterimi"><div class="bar"><h2>İl Bazlı Hava Durumu</h2></div><div id="slide-cities" class="slide-cities"><p class="slide-empty">İl listesi yükleniyor…</p></div><div class="province-footer"><span id="slide-page">İl listesi yükleniyor</span><div id="slide-progress" class="slide-progress" aria-hidden="true"></div></div></section>
-<div class="right"><section class="panel station"><div class="bar"><h2><span class="section-icon">⌁</span> İstasyon ve Telemetri Bilgileri</h2></div><dl id="radio-fields" class="data-table"></dl><p id="radio-meta" class="small-note">Telemetri bekleniyor.</p></section><section class="panel bulletin"><div class="bar"><h2><span class="section-icon">▤</span> Son Hava Bülteni (STT Özeti)</h2></div><div class="bulletin-body"><div class="transcript"><span class="wave" aria-hidden="true">▏▌▂▇▃▌▏</span><p id="transcript">Henüz hava durumu bülteni alınmadı.</p></div><p id="bulletin-summary" class="small-note"></p><div class="bulletin-meta"><span id="bulletin-time">Bülten saati: —</span><span id="bulletin-source">Kaynak: —</span></div><p id="bulletin-status" class="small-note"></p></div></section></div></div>
-<div class="lower"><section class="panel plot"><div class="bar"><h2>⌁ SNR</h2><span class="reading green" id="snr-now">Anlık: —</span></div><svg id="snr-chart" viewBox="0 0 540 218" role="img" aria-label="SNR ham değer zaman serisi"></svg><p class="chart-note" id="snr-note">Ham değer · Son 120 kayıt</p></section><section class="panel plot"><div class="bar"><h2>⌁ RSSI</h2><span class="reading blue" id="rssi-now">Anlık: —</span></div><svg id="rssi-chart" viewBox="0 0 540 218" role="img" aria-label="RSSI ham değer zaman serisi"></svg><p class="chart-note" id="rssi-note">Ham değer · Son 120 kayıt</p></section><section class="panel system"><div class="bar"><h2>▱ Sistem Durumu</h2></div><div class="system-body" id="system-status"></div><p class="system-meta" id="system-meta">Sistem bilgisi bekleniyor.</p><p id="errors" class="errors"></p></section></div></div><footer id="warning">Eğitim amaçlı FM özeti; resmî meteorolojik uyarıların yerine geçmez.</footer>
-</main><script type="module" src="src/kiosk.js"></script></body></html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#152b45" />
+    <title>FM Weather | Canlı İzleme</title>
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <main id="screen" aria-label="FM Weather canlı izleme ekranı">
+      <header class="top">
+        <div class="brand">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <g
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M20 16 10 36h20L20 16zm-5 10 10 5m0-5-10 5M13 7a12 12 0 0 0 0 18m14-18a12 12 0 0 1 0 18M7 2a19 19 0 0 0 0 28M33 2a19 19 0 0 1 0 28"
+              />
+              <circle cx="20" cy="12" r="3" fill="currentColor" />
+            </g></svg
+          ><strong>FM Weather</strong>
+        </div>
+        <span class="subtitle">Hava Durumu ve Radyo İzleme Platformu</span>
+        <div class="head-right">
+          <span class="mode">▶ Canlı İzleme Modu</span
+          ><span id="overall" class="indicator pending"
+            ><i></i><span id="overall-text">Bağlanıyor</span></span
+          ><span class="last">Son güncelleme: <b id="last-update">—</b></span>
+        </div>
+      </header>
+      <div class="content">
+        <div class="upper">
+          <section class="panel map-panel">
+            <div class="bar">
+              <h2><span class="section-icon">▧</span> Türkiye Hava Durumu</h2>
+              <span id="map-update">Harita güncelleme: —</span>
+            </div>
+            <div class="map-body">
+              <svg
+                id="map"
+                viewBox="0 0 1000 480"
+                role="img"
+                aria-label="Türkiye il sınırları ve hava durumu"
+              ></svg>
+              <div id="map-message" class="map-message">
+                Harita hazırlanıyor…
+              </div>
+              <span class="map-credit"
+                >© OpenStreetMap katkıcıları · ODbL 1.0</span
+              >
+            </div>
+            <div class="legend">
+              <strong>Hava Durumu Sembolleri:</strong
+              ><span data-weather="sun">Güneşli</span
+              ><span data-weather="cloud">Bulutlu</span
+              ><span data-weather="rain">Yağmurlu</span
+              ><span data-weather="snow">Karlı</span
+              ><span data-weather="partly">Parçalı Bulutlu</span>
+            </div>
+            <div class="map-meta" id="coverage">81 il · Veri bekleniyor</div>
+          </section>
+          <section
+            class="panel province-panel"
+            aria-label="81 il otomatik hava durumu gösterimi"
+          >
+            <div class="bar"><h2>İl Bazlı Hava Durumu</h2></div>
+            <div id="slide-cities" class="slide-cities">
+              <p class="slide-empty">İl listesi yükleniyor…</p>
+            </div>
+            <div class="province-footer">
+              <span id="slide-page">İl listesi yükleniyor</span>
+              <div
+                id="slide-progress"
+                class="slide-progress"
+                aria-hidden="true"
+              ></div>
+            </div>
+          </section>
+          <div class="right">
+            <section class="panel station">
+              <div class="bar">
+                <h2>
+                  <span class="section-icon">⌁</span> İstasyon ve Telemetri
+                  Bilgileri
+                </h2>
+              </div>
+              <dl id="radio-fields" class="data-table"></dl>
+              <p id="radio-meta" class="small-note">Telemetri bekleniyor.</p>
+            </section>
+            <section class="panel bulletin">
+              <div class="bar">
+                <h2>
+                  <span class="section-icon">▤</span> Son Hava Bülteni (STT
+                  Özeti)
+                </h2>
+              </div>
+              <div class="bulletin-body">
+                <div class="transcript">
+                  <span class="wave" aria-hidden="true">▏▌▂▇▃▌▏</span>
+                  <p id="transcript">Henüz hava durumu bülteni alınmadı.</p>
+                </div>
+                <p id="bulletin-summary" class="small-note"></p>
+                <div class="bulletin-meta">
+                  <span id="bulletin-time">Bülten saati: —</span
+                  ><span id="bulletin-source">Kaynak: —</span>
+                </div>
+                <p id="bulletin-status" class="small-note"></p>
+              </div>
+            </section>
+          </div>
+        </div>
+        <div class="lower">
+          <section class="panel plot">
+            <div class="bar">
+              <h2>⌁ SNR</h2>
+              <span class="reading green" id="snr-now">Anlık: —</span>
+            </div>
+            <svg
+              id="snr-chart"
+              viewBox="0 0 540 218"
+              role="img"
+              aria-label="SNR ham değer zaman serisi"
+            ></svg>
+            <p class="chart-note" id="snr-note">Ham değer · Son 120 kayıt</p>
+          </section>
+          <section class="panel plot">
+            <div class="bar">
+              <h2>⌁ RSSI</h2>
+              <span class="reading blue" id="rssi-now">Anlık: —</span>
+            </div>
+            <svg
+              id="rssi-chart"
+              viewBox="0 0 540 218"
+              role="img"
+              aria-label="RSSI ham değer zaman serisi"
+            ></svg>
+            <p class="chart-note" id="rssi-note">Ham değer · Son 120 kayıt</p>
+          </section>
+          <section class="panel system">
+            <div class="bar"><h2>▱ Sistem Durumu</h2></div>
+            <div class="system-body" id="system-status"></div>
+            <p class="system-meta" id="system-meta">
+              Sistem bilgisi bekleniyor.
+            </p>
+            <p id="errors" class="errors"></p>
+          </section>
+        </div>
+      </div>
+      <footer id="warning">
+        Eğitim amaçlı FM özeti; resmî meteorolojik uyarıların yerine geçmez.
+      </footer>
+    </main>
+    <script type="module" src="src/kiosk.js"></script>
+  </body>
+</html>
